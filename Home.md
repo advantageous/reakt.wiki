@@ -12,6 +12,8 @@ and fluent APIs for asynchronous programming for Java.
 We briefly cover some examples and refer you to the code base for the rest. 
 
 
+Note: This mostly just provides the interfaces not the implementations. There are some starter implementations but the idea is that anyone can implement this. It is all about interfaces. There will be adapters for Vertx, RxJava, Reactive Streams, Guava Async Futures, etc.
+
 #### Fluent Promise API
 ```java
 
