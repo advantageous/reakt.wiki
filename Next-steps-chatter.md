@@ -66,6 +66,7 @@ yes I want to do that.
 
 [12:54] 
 Ref has filter, and map. Ref is like Optional in Java or Option in Scala. 
-My crazy idea is to produce a Java stream from a Reakt stream. https://docs.oracle.com/javase/8/docs/api/java/util/stream/Stream.html or 
-something like it.
+My crazy idea is to produce a Java stream from a Reakt stream.
+ https://docs.oracle.com/javase/8/docs/api/java/util/stream/Stream.html
+ or something like it.
 
