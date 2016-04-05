@@ -2,13 +2,14 @@
 Reactive interfaces for Java.
 
 Reactive interfaces for Java: 
- * Promises, 
- * Streams, 
- * Callbacks, 
- * Async results
+ * Promise, 
+ * Stream, 
+ * Callback, 
+ * Async Results (Result, StreamResult)
  
 The emphasis is on defining interfaces that enable lambda expressions, 
 and fluent APIs for asynchronous programming for Java.
+We briefly cover some examples and refer you to the code base for the rest. 
 
 
 #### Fluent Promise API
