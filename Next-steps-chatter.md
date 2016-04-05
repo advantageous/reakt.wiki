@@ -14,6 +14,9 @@ I am glad you like it. That was my 10th try on the Promise implementation. We ke
 
 Rick:
 there will be an adapter for QBit 1
+
+Rick:
+My idea is reakt, reakt-util, reakt-rxjava, reakt-reactive-streams, etc. and QBit 1 will have built-in support. QBit 2 will use reakt callbacks instead of its own. As will conekt.
 ```
 
 ```
