@@ -1,4 +1,4 @@
-Callback is a generic event handler which can be thought of as a callback handler.
+***Callback*** is a generic event handler which can be thought of as a callback handler.
 This is like an async future or callback. This was modeled after ***QBit's callback*** and ***Guava's Callback***, and JavaScripts callbacks. A `Result` represents the result or error from an async operation
 and is passed to `onResult`.
 
