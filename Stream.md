@@ -1,6 +1,6 @@
 `Stream` is a generic event handler for N results, i.e., a stream of results.
 This is a like a type of `Callback` for streaming results.
-While `Callback` can be considered for scalar results, a `Stream` is more appropriate for non-scalar results, i.e., {@code Stream#onNext} will get called many times.
+While `Callback` can be considered for scalar results, a `Stream` is more appropriate for non-scalar results, i.e., `Stream.onNext` will get called many times.
 
 
 #### Full example usage
