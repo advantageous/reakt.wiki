@@ -6,33 +6,29 @@ can provide their own implementations. In addition we wanted consumers for `ifPr
 
 A `Ref` contains an value object which may or may not be set. This is like {@code Optional} but could be the value from an async operation. If a value is present, `isPresent()` will return `true` and `get()` will return the value. `Ref` is heavily modeled after optional (`java.util.Optional`).
 #### Sample Usage 
-```
+```java
 
-        final Ref<Employee> empty = Ref.empty();
-        ... //OR
+final Ref<Employee> empty = Ref.empty();
+... //OR
 
-        final Ref<Employee> empty = Ref.ofNullable(null);
-        ...
-
-
-        //isEmpty isPresent
-        assertTrue(empty.isEmpty());
-        assertFalse(empty.isPresent());
+final Ref<Employee> empty = Ref.ofNullable(null);
+...
 
 
-       //ifEmpty ifPresent
-       empty.ifEmpty(() -> logger.info("Empty"));
-       empty.ifPresent(employee -> logger.info("Employee", employee));
+//isEmpty isPresent
+assertTrue(   empty.isEmpty()    );
+assertFalse(  empty.isPresent()  );
 
+//ifEmpty ifPresent
+empty.ifEmpty(() -> logger.info("Empty"));
+empty.ifPresent(employee -> logger.info("Employee", employee));
 
-
-        //empty get throws a NoSuchElementException
-        try {
+//empty get throws a NoSuchElementException for empty ref
+try {
             empty.get();
             fail();
-        } catch (NoSuchElementException nsee) {
-
-        }
+} catch (NoSuchElementException nsee) {
+}
 
 ```
 
@@ -53,16 +49,16 @@ A `Ref` contains an value object which may or may not be set. This is like {@cod
        rick.ifPresent(employee -> logger.info("Employee", employee));
 
 
-      //Convert employee into a sheep using map
-      final Sheep sheep = rick.map(employee -> new Sheep(employee.id)).get();
-      assertEquals("Rick", sheep.id);
+       //Convert employee into a sheep using map
+       final Sheep sheep = rick.map(employee -> new Sheep(employee.id)).get();
+       assertEquals("Rick", sheep.id);
 
 
-     //Use Filter
-     assertTrue(
+       //Use Filter
+       assertTrue(
           rick.filter(employee -> employee.id.equals("Rick")
        ).isPresent()); //Rick is Rick
-     assertFalse(
+       assertFalse(
           rick.filter(employee -> employee.id.equals("Bob")
        ).isPresent()); //Rick is not Bob
 
