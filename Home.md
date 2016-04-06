@@ -1,7 +1,7 @@
 # reakt
-Reactive interfaces for Java.
+Reactive interfaces for Java. [Reakt website](http://advantageous.github.io/reakt)
 
-Reactive interfaces for Java: 
+Reakt is reactive interfaces for Java: 
  * Promise, 
  * Stream, 
  * Callback, 
