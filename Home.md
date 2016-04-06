@@ -52,21 +52,21 @@ with Callbacks directly.
         });
 ```
 
-In both of these examples, lookupService would look like:
+In both of these examples, lookupEmployee would look like:
 
 #### Using Result and callback directly
 ```java
 
-   public void lookup(long employeeId, Callback<Employee> callback){...}
+   public void lookupEmployee(long employeeId, Callback<Employee> callback){...}
 
 ```
 
 
 
 ***QBit version 2*** is going to use ***Reakt***.
-***Communikate***, a slimmed down fork of Vert.x, will also use ***Reakt***. 
+***Connekt***, a slimmed down fork of Vert.x, will also use ***Reakt***. 
 
-See [QBit](https://github.com/advantageous/qbit) micorservies lib 
+See [QBit](https://github.com/advantageous/qbit) microservices lib 
 for more details.
 
 See our wiki for more details on [Reakt](https://github.com/advantageous/reakt/wiki).
