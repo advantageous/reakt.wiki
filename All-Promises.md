@@ -1,5 +1,5 @@
 
-We have `all` functionality with promises. You can create a promise that waits on all promises passed to it to be async returned.
+We have `all` functionality with promises. You can create a promise that waits on all `promise`s passed to it to be async returned.
 
 #### Promise.all example
 ```java
