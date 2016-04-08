@@ -1,7 +1,7 @@
 
-We have all functionality with promises.
+We have `all` functionality with promises. You can create a promise that waits on all promises passed to it to be async returned.
 
-
+#### Promise.all example
 ```java
         /** Employee service. */
         EmployeeService employeeService = ...
@@ -34,4 +34,216 @@ We have all functionality with promises.
         assertTrue(allPromise.complete());
         assertTrue(allPromise.success());
 
+```
+
+We have three types of `all` promises: callback, blocking and replay callback. (A replay callback is a callback that gets replayed in the caller's thread). 
+
+#### API for creating all promise
+```java
+
+...
+public interface Promise<T> extends Callback<T>, Result<T> {
+
+
+    /**
+     * All promises must complete.
+     * @param promises promises
+     * @return return containing promise
+     */
+    static Promise<Void> all(Promise<?>... promises) {
+        return new AllPromise(promises);
+    }
+
+    /**
+     * All promises must complete.
+     * @param promises promises
+     * @return return containing promise that is blocking.
+     */
+    static Promise<Void> allBlocking(Promise<?>... promises) {
+        return new AllBlockingPromise(promises);
+    }
+
+
+    /**
+     * All promises must complete.
+     * @param timeout timeout
+     * @param time time
+     * @param promises promises
+     * @return returns replay promise so promise can be replayed in caller's thread.
+     */
+    static ReplayPromise<Void> allReplay(final Duration timeout, long time, Promise<?>... promises) {
+        return new AllReplayPromise(timeout, time, promises);
+    }
+
+    /**
+     *
+     * All promises must complete.
+     * @param timeout timeout
+     * @param promises promises
+     * @return returns replay promise so promise can be replayed in caller's thread.
+     */
+    static ReplayPromise<Void> allReplay(final Duration timeout, Promise<?>... promises) {
+        return Promise.allReplay(timeout, System.currentTimeMillis(), promises);
+    }
+...
+```
+
+Given this test service.
+
+```java
+
+
+    public static class TestService {
+
+        public void simple(Callback<Employee> callback) {
+            callback.reply(new Employee("Rick"));
+        }
+
+
+        public void async(final Callback<Employee> callback) {
+
+            new Thread(() -> {
+                callback.reply(new Employee("Rick"));
+            }).start();
+        }
+
+
+        public void asyncTimeout(final Callback<Employee> callback) {
+
+            new Thread(() -> {
+                try {
+                    Thread.sleep(10_000);
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+                callback.reply(new Employee("Rick"));
+            }).start();
+        }
+
+        public void asyncError(final Callback<Employee> callback) {
+            new Thread(() -> {
+                callback.fail("Rick");
+            }).start();
+        }
+
+
+
+        public void error(Callback<Employee> callback) {
+            callback.fail("Error");
+        }
+
+        public void exception(Callback<Employee> callback) {
+            callback.fail(new IllegalStateException("Error"));
+        }
+    }
+```
+
+We can have these three example tests.
+
+
+#### Blocking example
+```java
+import io.advantageous.reakt.Callback;
+import io.advantageous.reakt.Ref;
+import io.advantageous.reakt.promise.Promise;
+    @Test
+    public void testAllBlocking() throws Exception {
+
+        TestService testService = new TestService();
+
+        Promise<Employee> promise1 = Promise.promise();
+        Promise<Employee> promise2 = Promise.promise();
+
+        final Promise<Void> promise = Promise.allBlocking(promise1, promise2);
+
+        assertFalse(promise.complete());
+
+        testService.async(promise1);
+
+        assertFalse(promise.complete());
+
+        testService.async(promise2);
+
+        assertTrue(promise.success());
+
+    }
+```
+
+
+#### Callback example
+```java
+
+    @Test
+    public void testAll() throws Exception {
+
+        /** Test service. */
+        TestService testService = new TestService();
+
+        /* Promise that expects an employee. */
+        Promise<Employee> promise1 = Promise.promise();
+        Promise<Employee> promise2 = Promise.promise();
+
+
+        /* Promise that returns when all employees are returned. */
+        final Promise<Void> promise = Promise.all(promise1, promise2);
+
+
+        promise.then(nil -> System.out.println("DONE!"));
+
+        assertFalse("Not done yet", promise.complete());
+
+        /** Call service. */
+        testService.simple(promise1);
+
+        /** Still not done because only one service has been called. */
+        assertFalse(promise.complete());
+
+        /** Ok now second service is called. */
+        testService.simple(promise2);
+
+        /** Wait some time. */
+        //...
+
+        assertTrue(promise.complete());
+        assertTrue(promise.success());
+
+    }
+```
+
+#### Replay example
+
+```java
+    @Test
+    public void testAllReplay() throws Exception {
+
+        TestService testService = new TestService();
+
+        Promise<Employee> promise1 = Promise.promise();
+        Promise<Employee> promise2 = Promise.promise();
+
+        final ReplayPromise<Void> promise = Promise.allReplay(Duration.ofMillis(1000),
+                promise1, promise2);
+
+        assertFalse(promise.complete());
+
+        testService.async(promise1);
+
+        assertFalse(promise.complete());
+
+        testService.async(promise2);
+
+
+
+        for (int index=0; index < 10; index++) {
+            promise.check(System.currentTimeMillis());
+            if (promise.complete()) break;
+            Thread.sleep(10);
+
+        }
+
+
+        assertTrue(promise.complete());
+        assertTrue(promise.success());
+
+    }
 ```
