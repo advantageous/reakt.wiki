@@ -42,7 +42,7 @@ We have three types of `all` promises: callback, blocking and replay callback. (
 ```java
 
 ...
-public interface Promise<T> extends Callback<T>, Result<T> {
+public interface Promises ...{
 
 
     /**
