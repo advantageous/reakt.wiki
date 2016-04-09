@@ -1,6 +1,9 @@
 We have `any` support to `Promises`. You can create a `Promise` from other promises. 
+If any of the child promises async return, then the parent promise async returns.
 
-####
+We also have `all` support. 
+
+#### Example using Promises.any.
 ```java
 
         /** Employe service. */
