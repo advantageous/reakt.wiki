@@ -7,8 +7,8 @@ We have `all` functionality with promises. You can create a promise that waits o
         EmployeeService employeeService = ...
 
         /* Promise that expects an employee. */
-        Promise<Employee> promise1 = Promise.promise();
-        Promise<Employee> promise2 = Promise.promise();
+        Promise<Employee> promise1 = Promises.promise();
+        Promise<Employee> promise2 = Promises.promise();
 
 
         /* Promise that returns when all employees are returned. */
@@ -36,7 +36,7 @@ We have `all` functionality with promises. You can create a promise that waits o
 
 ```
 
-We have three types of `all` promises: callback, blocking and replay callback. (A replay callback is a callback that gets replayed in the caller's thread). 
+We have three types of `all` promises: callback, blocking and replay callback. (A replay callback is a callback that gets replayed in the caller's thread).
 
 #### API for creating all promise
 ```java
@@ -145,14 +145,14 @@ We can have these three example tests.
 ```java
 import io.advantageous.reakt.Callback;
 import io.advantageous.reakt.Ref;
-import io.advantageous.reakt.promise.Promise;
+import io.advantageous.reakt.Promises.promise;
     @Test
     public void testAllBlocking() throws Exception {
 
         TestService testService = new TestService();
 
-        Promise<Employee> promise1 = Promise.promise();
-        Promise<Employee> promise2 = Promise.promise();
+        Promise<Employee> promise1 = Promises.promise();
+        Promise<Employee> promise2 = Promises.promise();
 
         final Promise<Void> promise = Promise.allBlocking(promise1, promise2);
 
@@ -180,8 +180,8 @@ import io.advantageous.reakt.promise.Promise;
         TestService testService = new TestService();
 
         /* Promise that expects an employee. */
-        Promise<Employee> promise1 = Promise.promise();
-        Promise<Employee> promise2 = Promise.promise();
+        Promise<Employee> promise1 = Promises.promise();
+        Promise<Employee> promise2 = Promises.promise();
 
 
         /* Promise that returns when all employees are returned. */
@@ -218,8 +218,8 @@ import io.advantageous.reakt.promise.Promise;
 
         TestService testService = new TestService();
 
-        Promise<Employee> promise1 = Promise.promise();
-        Promise<Employee> promise2 = Promise.promise();
+        Promise<Employee> promise1 = Promises.promise();
+        Promise<Employee> promise2 = Promises.promise();
 
         final ReplayPromise<Void> promise = Promise.allReplay(Duration.ofMillis(1000),
                 promise1, promise2);
