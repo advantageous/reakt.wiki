@@ -82,7 +82,7 @@ public class CassandraImprintStorageService implements ImprintStorageService {
 
         sessionRef()
                 /* if we are not connected, fail fast. */
-                .ifEmpty(() -> callback.fail("Not connected to Cassandra"))
+                .ifEmpty(() -> callback.reject("Not connected to Cassandra"))
                 /* If we are connected then call cassandra. */
                 .ifPresent(session -> doStoreImprints(session, callback, imprints));
 
@@ -193,7 +193,7 @@ public class CassandraImprintStorageService implements ImprintStorageService {
         final Promise<ResultSet> promise = Promises.<ResultSet>promise()
                 .then(resultSet -> returnedPromise.reply(resultSet.wasApplied()))
                 .catchError((error) -> {
-                    returnedPromise.fail(error);
+                    returnedPromise.reject(error);
                     if (error instanceof DriverException) {
                         logger.error("Error storing imprint", error);
                         errorCount.incrementAndGet();
@@ -274,11 +274,11 @@ public class CassandraSessionSupplier implements AsyncSupplier<Session> {
                         .thenRef(listRef ->
                                 listRef.filter(endpointDefinitions -> endpointDefinitions.size() > 0)
                                         .map(this::getEndPointDef)
-                                        .ifEmpty(() -> callback.fail("Cassandra was not found"))
+                                        .ifEmpty(() -> callback.reject("Cassandra was not found"))
                                         .ifPresent(endpointDefinition ->
                                                 createCassandraSessionWithEndpoint(callback, endpointDefinition))
                         )
-                        .catchError((e) -> callback.fail("Unable to lookup cassandra", e)));
+                        .catchError((e) -> callback.reject("Unable to lookup cassandra", e)));
 
     }
 
@@ -292,9 +292,9 @@ public class CassandraSessionSupplier implements AsyncSupplier<Session> {
                         .addContactPoints(endpointDefinition.getHost())
                         .build().connectAsync(),
                 Promises.<Session>promise()
-                        .catchError(e -> callback.fail("Unable to load initial session", e))
+                        .catchError(e -> callback.reject("Unable to load initial session", e))
                         .thenRef(sessionRef ->
-                                sessionRef.ifEmpty(() -> callback.fail("Empty session returned from Cassandra Cluster"))
+                                sessionRef.ifEmpty(() -> callback.reject("Empty session returned from Cassandra Cluster"))
                                         .ifPresent((Consumer<Session>) sessionWithoutKeyspace ->
                                                 buildDBIfNeeded(sessionWithoutKeyspace, callback, endpointDefinition))
                         ));
@@ -317,7 +317,7 @@ public class CassandraSessionSupplier implements AsyncSupplier<Session> {
             try {
                 doBuildDatabase(sessionWithoutKeyspace);
             } catch (Exception ex) {
-                callback.fail("Unable to create database", ex);
+                callback.reject("Unable to create database", ex);
                 return;
             }
             loadSession(callback, endpointDefinition);
@@ -361,7 +361,7 @@ public class CassandraSessionSupplier implements AsyncSupplier<Session> {
                         .addContactPoints(endpointDefinition.getHost())
                         .build().connectAsync(keyspace),
                 Promises.<Session>promise()
-                        .catchError(e -> callback.fail("Unable to load session", e))
+                        .catchError(e -> callback.reject("Unable to load session", e))
                         .then(callback::reply)
         );
 
