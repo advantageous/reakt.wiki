@@ -170,11 +170,11 @@ public class StreamTest {
         }
 
         public void error(Stream<Employee> callback) {
-            callback.fail("Error");
+            callback.reject("Error");
         }
 
         public void exception(Stream<Employee> callback) {
-            callback.fail(new IllegalStateException("Error"));
+            callback.reject(new IllegalStateException("Error"));
         }
     }
 

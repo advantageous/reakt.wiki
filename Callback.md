@@ -95,11 +95,11 @@ public class CallbackTest {
 
 
         public void error(Callback<Employee> callback) {
-            callback.fail("Error");
+            callback.reject("Error");
         }
 
         public void exception(Callback<Employee> callback) {
-            callback.fail(new IllegalStateException("Error"));
+            callback.reject(new IllegalStateException("Error"));
         }
     }
 }
@@ -143,7 +143,7 @@ public interface Callback<T> {
      *
      * @param error error
      */
-    default void fail(final Throwable error) {
+    default void reject(final Throwable error) {
         onResult(new ResultImpl<>(error));
     }
 
@@ -156,7 +156,7 @@ public interface Callback<T> {
      *
      * @param errorMessage error message
      */
-    default void fail(final String errorMessage) {
+    default void reject(final String errorMessage) {
         onResult(new ResultImpl<>(new IllegalStateException(errorMessage)));
     }
 

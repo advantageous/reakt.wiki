@@ -26,7 +26,7 @@ empty.ifPresent(employee -> logger.info("Employee", employee));
 //empty get throws a NoSuchElementException for empty ref
 try {
             empty.get();
-            fail();
+            reject();
 } catch (NoSuchElementException nsee) {
 }
 
@@ -137,7 +137,7 @@ public class RefTest {
 
         try {
             empty.get();
-            fail();
+            reject();
         } catch (NoSuchElementException nsee) {
 
         }
