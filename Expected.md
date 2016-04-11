@@ -1,17 +1,17 @@
 
-`Ref` is a similar concept to `Optional` in Java JDK and `Option` in Scala.
+`Expected` is a similar concept to `Optional` in Java JDK and `Option` in Scala.
 
 We added a new concept because this one is expected to come through callbacks and is used in places where `Optional` does not make sense. Also ***Reakt*** wants to use interfaces for all core concepts so others
 can provide their own implementations. In addition we wanted consumers for `ifPresent` and `ifEmpty`.
 
-A `Ref` contains an value object which may or may not be set. This is like {@code Optional} but could be the value from an async operation. If a value is present, `isPresent()` will return `true` and `get()` will return the value. `Ref` is heavily modeled after optional (`java.util.Optional`).
+A `Expected` contains an value object which may or may not be set. This is like {@code Optional} but could be the value from an async operation. If a value is present, `isPresent()` will return `true` and `get()` will return the value. `Expected` is heavily modeled after optional (`java.util.Optional`).
 #### Sample Usage 
 ```java
 
-final Ref<Employee> empty = Ref.empty();
+final Expected<Employee> empty = Ref.empty();
 ... //OR
 
-final Ref<Employee> empty = Ref.ofNullable(null);
+final Expected<Employee> empty = Ref.ofNullable(null);
 ...
 
 
@@ -37,9 +37,9 @@ try {
 ```java
 
 
-        final Ref<Employee> rick = Ref.ofNullable(new Employee("Rick"));
+        final Expected<Employee> rick = Ref.ofNullable(new Employee("Rick"));
         ... //OR
-        final Ref<Employee> rick = Ref.of(new Employee("Rick"));
+        final Expected<Employee> rick = Ref.of(new Employee("Rick"));
 
         ...
 
@@ -76,7 +76,7 @@ import java.util.Optional;
 import static org.junit.Assert.*;
 
 
-public class RefTest {
+public class ExpectedTest {
 
     @Test
     public void testEmpty() {
