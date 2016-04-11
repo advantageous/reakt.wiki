@@ -14,7 +14,7 @@
 #### Example usage using Expected from thenExpected and catchError
 ```java
         employeeService.lookupEmployee(33, result -> {
-            result.thenExpect(Expected -> ref.ifPresent(e -> saveEmployee(e)))
+            result.thenExpect(Expected -> Expected.ifPresent(e -> saveEmployee(e)))
                   .catchError(error -> {
                     logger.error("Unable to lookup", error);
             });
@@ -78,7 +78,7 @@ public interface Result<T> {
      * @throws NullPointerException if result is present and {@code consumer} is
      *                              null
      */
-    Result<T> thenRef(Consumer<Ref<T>> consumer);
+    Result<T> thenExpect(Consumer<Expected<T>> consumer);
 
 
     /**
@@ -121,7 +121,7 @@ public interface Result<T> {
      *
      * @return value associated with a successful result.
      */
-    Ref<T> expect();
+    Expected<T> expect();
 
     /**
      * Raw value of the result.

@@ -6,4 +6,4 @@ and a `Result` (`io.advantageous.reakt.Result`). A promise is a sort of deferred
 
 There are three types of promises, a *blocking promise*, a *callback promise* and a *replay promise*.
 
-A *blocking promise* is for legacy integration and for testing. A *callback promise* will get called back (its `then`, `thenRef` and `catchError` handlers), but usually on a foreign thread. A *replay promise* gets called back on the the caller's thread not the callee. The *replay promise* usually works with a `Reactor` (a concept from QBit).
+A *blocking promise* is for legacy integration and for testing. A *callback promise* will get called back (its `then`, `thenExpect` and `catchError` handlers), but usually on a foreign thread. A *replay promise* gets called back on the the caller's thread not the callee. The *replay promise* usually works with a `Reactor` (a concept from QBit).

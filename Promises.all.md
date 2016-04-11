@@ -144,7 +144,7 @@ We can have these three example tests.
 #### Blocking example
 ```java
 import io.advantageous.reakt.Callback;
-import io.advantageous.reakt.Ref;
+import io.advantageous.reakt.Expected;
 import io.advantageous.reakt.Promises.promise;
     @Test
     public void testAllBlocking() throws Exception {

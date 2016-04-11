@@ -102,7 +102,7 @@ You can also specify a limit of allowed errors as follows:
 
 ```
 
-A fuller example is coming. We are still refining the Breaker interface but we found that we were using it a lot but using the `Ref` interface (and before that the `Optional` interface) to do what we do with the `Breaker`.
+A fuller example is coming. We are still refining the Breaker interface but we found that we were using it a lot but using the `Expected` interface (and before that the `Optional` interface) to do what we do with the `Breaker`.
 
 Here is the full API for the Breaker interface.
 
@@ -134,7 +134,7 @@ import java.util.function.Consumer;
  * If a service is active and healthy, {@code isOperational()} will return {@code true}.
  * If a service is not healthy or not working, {code isBroken()} will return {@code true}.
  * </p>
- * This is heavily modeled after {@code Ref} optional.
+ * This is heavily modeled after {@code Expected} optional.
  */
 public interface Breaker<T> {
     /**
@@ -147,7 +147,7 @@ public interface Breaker<T> {
      * value.
      *
      * @param <T> Type of the non-existent value
-     * @return an empty {@code RefImpl}
+     * @return an empty {@code ExpectedImpl}
      */
     static <T> Breaker<T> broken() {
         @SuppressWarnings("unchecked")
@@ -160,7 +160,7 @@ public interface Breaker<T> {
      *
      * @param <T>   the class of the value
      * @param value the value to be present. Must be non-null
-     * @return an {@code RefImpl} with the value present
+     * @return an {@code ExpectedImpl} with the value present
      * @throws NullPointerException if value is null
      */
     static <T> Breaker<T> operational(T value) {
@@ -173,7 +173,7 @@ public interface Breaker<T> {
      * @param <T>            the class of the value
      * @param value          the value to be present. Must be non-null
      * @param maxErrorsCount max error count
-     * @return an {@code RefImpl} with the value present
+     * @return an {@code ExpectedImpl} with the value present
      * @throws NullPointerException if value is null
      */
     static <T> Breaker<T> operational(T value, final int maxErrorsCount) {
