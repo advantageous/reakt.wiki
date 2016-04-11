@@ -47,7 +47,7 @@ public class CassandraImprintStorageService implements ImprintStorageService {
     /** QBit reactor for repeating tasks and callbacks that excecute on the caller's thread. */
     private final Reactor reactor;
     /** Reference to the cassandra session which get connected to async. */
-    private Ref<Session> sessionRef = Ref.empty();
+    private Ref<Session> sessionExpected = Ref.empty();
     /** Error counts from Cassandra driver for the last time period. */
     private AtomicLong errorCount = new AtomicLong();
 
@@ -65,7 +65,7 @@ public class CassandraImprintStorageService implements ImprintStorageService {
         connectSession();
 
         /* This makes sure we are connected.
-        *  Provide circuit breaker if sessionRef is down to auto reconnect.
+        *  Provide circuit breaker if sessionExpected is down to auto reconnect.
         */
         reactor.addRepeatingTask(Duration.SECONDS.units(5), this::cassandraCircuitBreaker);
     }
@@ -90,12 +90,12 @@ public class CassandraImprintStorageService implements ImprintStorageService {
 
     private void cassandraCircuitBreaker() {
 
-        /** If the sessionRef had more errors than allowed in the last time duration
-         * then close the sessionRef and reconnect.
+        /** If the sessionExpected had more errors than allowed in the last time duration
+         * then close the sessionExpected and reconnect.
          */
         if (errorCount.get() > 10) {
 
-            final Ref<Session> oldRef = sessionRef(); //Get the old session.
+            final Ref<Session> oldExpected = sessionRef(); //Get the old session.
             setSessionRef(null); //shut it down.
 
             try {
@@ -107,7 +107,7 @@ public class CassandraImprintStorageService implements ImprintStorageService {
             return;
         }
 
-        /** If the cassandra sessionRef is not connected or present, then connect the
+        /** If the cassandra sessionExpected is not connected or present, then connect the
          * cassandra sessionRef. */
         sessionRef()
                 .ifPresent(session -> {
@@ -129,7 +129,7 @@ public class CassandraImprintStorageService implements ImprintStorageService {
         sessionAsyncSupplier.get(
                 Promises.<Session>promise()
                         .then(session -> {
-                            logger.info("Cassandra sessionRef is open");
+                            logger.info("Cassandra sessionExpected is open");
                             setSessionRef(session);
                         })
                         .catchError(error -> {
@@ -207,7 +207,7 @@ public class CassandraImprintStorageService implements ImprintStorageService {
     }
 
     private synchronized void setSessionRef(Session session) {
-        this.sessionRef = Ref.ofNullable(session);
+        this.sessionExpected = Ref.ofNullable(session);
     }
 
     private synchronized Ref<Session> sessionRef() {
@@ -271,7 +271,7 @@ public class CassandraSessionSupplier implements AsyncSupplier<Session> {
         logger.info("Loading Cassandra Session {} {}", keyspace, tableName);
         endpointDefinitionsAsyncSupplier.get(
                 Promises.<List<EndpointDefinition>>promise()
-                        .thenRef(listRef ->
+                        .thenExpect(listExpected ->
                                 listRef.filter(endpointDefinitions -> endpointDefinitions.size() > 0)
                                         .map(this::getEndPointDef)
                                         .ifEmpty(() -> callback.reject("Cassandra was not found"))
@@ -293,7 +293,7 @@ public class CassandraSessionSupplier implements AsyncSupplier<Session> {
                         .build().connectAsync(),
                 Promises.<Session>promise()
                         .catchError(e -> callback.reject("Unable to load initial session", e))
-                        .thenRef(sessionRef ->
+                        .thenExpect(sessionExpected ->
                                 sessionRef.ifEmpty(() -> callback.reject("Empty session returned from Cassandra Cluster"))
                                         .ifPresent((Consumer<Session>) sessionWithoutKeyspace ->
                                                 buildDBIfNeeded(sessionWithoutKeyspace, callback, endpointDefinition))

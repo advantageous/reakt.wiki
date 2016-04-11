@@ -121,7 +121,7 @@ import java.util.function.Consumer;
  * <p>
  * This represents a service which may or may not be available.
  * </p>
- * We were using Ref a lot where we really wanted something like a Breaker.
+ * We were using Expected a lot where we really wanted something like a Breaker.
  * <p>
  * This could be extended to blow the circuit with different conditions by providing
  * your own Breaker.

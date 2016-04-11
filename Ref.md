@@ -254,7 +254,7 @@ public interface Ref<T> {
     /**
      * Common instance for {@code empty()}.
      */
-    Ref EMPTY = new RefImpl<>();
+    Expected EMPTY = new RefImpl<>();
 
     /**
      * Returns an empty {@code RefImpl} instance.  No value is present for this

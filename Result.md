@@ -11,10 +11,10 @@
         });
 ```
 
-#### Example usage using Ref from thenRef and catchError
+#### Example usage using Expected from thenExpected and catchError
 ```java
         employeeService.lookupEmployee(33, result -> {
-            result.thenRef(ref -> ref.ifPresent(e -> saveEmployee(e)))
+            result.thenExpect(Expected -> ref.ifPresent(e -> saveEmployee(e)))
                   .catchError(error -> {
                     logger.error("Unable to lookup", error);
             });
@@ -117,15 +117,15 @@ public interface Result<T> {
 
 
     /**
-     * If the value of the result can be null, it is better to use Ref which is like Optional.
+     * If the value of the result can be null, it is better to use Expected which is like Optional.
      *
      * @return value associated with a successful result.
      */
-    Ref<T> getRef();
+    Ref<T> expect();
 
     /**
      * Raw value of the result.
-     * You should not use this if the result could be null, use getRef instead.
+     * You should not use this if the result could be null, use getExpected instead.
      *
      * @return raw value associated with the result.
      */
