@@ -10,6 +10,7 @@ A *blocking promise* is for legacy integration and for testing. A *callback prom
 
 Promises allow you to succinctly call async APIs using Java 8 lambda expressions.
 
+#### Example calling Cassandra and using Reakt Promises
 ```java
 
 private void lookupSnapshot(final Session session, 
