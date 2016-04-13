@@ -5,3 +5,4 @@
 * [QBit Extensions](https://github.com/advantageous/qbit-extensions)
 * [Czar Maker Consul Leadership election](http://advantageous.github.io/czar-maker-consul/)
 * [Czar Maker Leadership election](http://advantageous.github.io/czar-maker/)
+* [Reactive Microservices](http://www.mammatustech.com/reactive-microservices)
