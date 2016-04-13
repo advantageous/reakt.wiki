@@ -18,9 +18,9 @@ private void lookupSnapshot(final Session session,
                             final Long timestamp) {
 
 
-        /**
-         * Cassandra Query
-         */
+    /**
+     * Cassandra Query
+     */
     final Select.Where query = QueryBuilder
             .select().all()
             .from(RESULTS_TABLE)
