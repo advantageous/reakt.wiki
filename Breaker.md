@@ -1,5 +1,25 @@
-A Breaker is short for Circuit Breaker. The idea behind the breaker is to wrap access to a service so that errors can be tracked and the circuit breaker can open if errors are exceeded. Like all things in Reakt there is an interface for Breaker that defines a contract but other implementations can get creative on they detect the Breaker has been thrown.
+A `Breaker` is short for Circuit Breaker. The idea behind the breaker is to wrap access to a service so that errors can be tracked and the circuit breaker can open if errors are exceeded. Like all things in Reakt there is an interface for `Breaker` that defines a contract but other implementations can get creative on how they detect the `Breaker` has been thrown.
 
+
+#### Database is currently down
+```java
+
+        sessionBreaker()
+         .ifOk(session -> {
+
+            final ResultSetFuture resultSetFuture = session.executeAsync(
+                 QueryBuilder.insertInto(RESULTS_TABLE)
+                    .value("sequence", sequence.incrementAndGet())
+                    .value("rawData", snapshot.getSnapshot())
+            );
+
+            createPromiseFromResultSetFutureForStore(resultSetFuture, "Storing results snapshot");
+
+        }).ifBroken(() -> callback.reject("Database connection is down, cannot store snapshot at the moment"));
+
+```
+
+Then you can add code to recover from this state using the reactor.
 
 Here is a simple test to show how a broken breaker works.
 
