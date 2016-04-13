@@ -3,21 +3,34 @@ A `Breaker` is short for Circuit Breaker. The idea behind the breaker is to wrap
 
 #### Database is currently down
 ```java
+    /**
+     * Reference to the db session which get connected to async.
+     */
+    private Breaker<Session> sessionBreaker = Breaker.opened();
 
-        sessionBreaker()
-         .ifOk(session -> {
+//.. async connect to db and monitor connection health...
 
-            final ResultSetFuture resultSetFuture = session.executeAsync(
-                 QueryBuilder.insertInto(RESULTS_TABLE)
-                    .value("sequence", sequence.incrementAndGet())
-                    .value("rawData", snapshot.getSnapshot())
-            );
+    private synchronized Breaker<Session> sessionBreaker() {
+        return sessionBreaker;
+    }
+...
+sessionBreaker()
+     .ifOk(session -> {
 
-            createPromiseFromResultSetFutureForStore(resultSetFuture, "Storing results snapshot");
+        final ResultSetFuture resultSetFuture = session.executeAsync(
+           QueryBuilder.insertInto(RESULTS_TABLE)
+              .value("sequence", sequence.incrementAndGet())
+              .value("rawData", snapshot.getSnapshot())
+        );
 
-        }).ifBroken(() -> callback.reject("Database connection is down, cannot store snapshot at the moment"));
+       createPromiseFromResultSetFutureForStore(resultSetFuture, "Storing results snapshot");
+
+     })
+    .ifBroken(() -> callback.reject("Database connection is down, cannot store snapshot at the moment"));
 
 ```
+
+
 
 Then you can add code to recover from this state using the reactor.
 
