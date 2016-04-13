@@ -36,13 +36,15 @@ private void lookupSnapshot(final Session session,
     resultSetPromise
         .thenExpect(expected ->
                 expected
-                        .ifEmpty(() -> snapshotNotFoundReject(callback, timestamp))
-                        .ifPresent(resultSet -> Expected.ofNullable(resultSet.one())
-                                .ifEmpty(() -> 
-                                      snapshotNotFoundReject(callback, timestamp))
-                                .ifPresent(row -> 
-                                      extractSnapshotFromRow(callback, row))
+                   .ifEmpty(() -> snapshotNotFoundReject(callback, timestamp))
+                   .ifPresent(resultSet -> Expected.ofNullable(resultSet.one())
+                        .ifEmpty(() -> 
+                              snapshotNotFoundReject(callback, timestamp)
                         )
+                        .ifPresent(row -> 
+                              extractSnapshotFromRow(callback, row)
+                        )
+                   )
         )
         .catchError(error -> 
               callback.reject("Unable to load snapshot", error));
