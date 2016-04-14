@@ -6,3 +6,4 @@
 * [Elekt Consul Leadership election](http://advantageous.github.io/elekt-consul/)
 * [Elekt Leadership election](http://advantageous.github.io/elekt/)
 * [Reactive Microservices](http://www.mammatustech.com/reactive-microservices)
+* [Reakt support for Vert.x](http://advantageous.github.io/reakt-vertx/)
