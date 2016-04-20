@@ -1,4 +1,4 @@
-Reakt supports invokable promises so service methods could return a Promise. 
+Reakt, [Java reactive programming lib](http://advantageous.github.io/reakt/), supports invokable promises so service methods could return a Promise. 
 
 #### Invokable Promise
 
