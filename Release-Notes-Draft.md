@@ -1,3 +1,10 @@
+* Reakt Promises and Callbacks are now also Consumers. [Issue 18](https://github.com/advantageous/reakt/issues/18) 
+* Reakt now supports invokable promises [Issue 17](https://github.com/advantageous/reakt/issues/17), [Invokable Promise Docs](https://github.com/advantageous/reakt/wiki/Invokable-Promise)
+* Added utility methods for sending back null and for working with Promise<Void>, Callback<Void>, (`reply` with no args and `replyDone`) [16](https://github.com/advantageous/reakt/issues/16), [17](https://github.com/advantageous/reakt/issues/17)
+
+Invokable promise was the biggest thing we added in this release so please read [Invokable Promise Docs](https://github.com/advantageous/reakt/wiki/Invokable-Promise).
+
+
 Reakt Promises and Callbacks are now also Consumers. This allows you to use Reakt Promises with projects and libs that have no concept of Reakt. 
 
 #### A Callback is now a Consumer that has an errorConsumer
