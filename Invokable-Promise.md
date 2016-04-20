@@ -7,7 +7,7 @@ Reakt supports invokable promises so service methods could return a Promise.
                .then((employee)-> {...}).catchError(...).invoke();
 ```
 
-[QBit Microservices Lib version 1.4](http://advantageous.github.io/qbit/) (coming soon) will support generation of client stubs (local and remote) that return Reakt `Promise`s. Having the client proxy method `return the promise` instead of `taking a callback`. With QBit you will be able to use Callback's on the service side and Promises on the client proxy side. Callbacks are natural for the service, and Promises are natural for the client.
+**NOTE:** [QBit Microservices Lib version 1.4](http://advantageous.github.io/qbit/) (coming soon) will support generation of client stubs (local and remote) that return Reakt `Promise`s. Having the client proxy method `return the promise` instead of `taking a callback`. With QBit you will be able to use Callback's on the service side and Promises on the client proxy side. Callbacks are natural for the service, and Promises are natural for the client.
 
 But you do not have to use QBit to use Reakt's invokable promises.   
 
