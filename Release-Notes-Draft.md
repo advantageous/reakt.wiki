@@ -1,3 +1,7 @@
+We added some methods to Promise to make testing and using invokable promises easier. 
+
+
+#### thenPromise, invokeWithPromise
 ```java
     /**
      * Allows you to pass an existing promise as a handler.
