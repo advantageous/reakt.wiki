@@ -1,54 +1,44 @@
-* Reakt Promises and Callbacks are now also Consumers. [Issue 18](https://github.com/advantageous/reakt/issues/18) 
-* Reakt now supports invokable promises [Issue 17](https://github.com/advantageous/reakt/issues/17), [Invokable Promise Docs](https://github.com/advantageous/reakt/wiki/Invokable-Promise)
-* Added utility methods for sending back null and for working with Promise<Void>, Callback<Void>, (`reply` with no args and `replyDone`) [16](https://github.com/advantageous/reakt/issues/16), [17](https://github.com/advantageous/reakt/issues/17)
-
-Invokable promise was the biggest thing we added in this release so please read [Invokable Promise Docs](https://github.com/advantageous/reakt/wiki/Invokable-Promise).
-
-
-Reakt Promises and Callbacks are now also Consumers. This allows you to use Reakt Promises with projects and libs that have no concept of Reakt. 
-
-#### A Callback is now a Consumer that has an errorConsumer
 ```java
+    /**
+     * Allows you to pass an existing promise as a handler.
+     * @param promise promise
+     * @return this, fluent
+     */
+    default Promise<T> thenPromise(Promise<T> promise) {
+        this.catchError(promise::reject).then(promise::resolve);
+        return this;
+    }
 
-//Now extends Consumer
-public interface Callback<T> extends Consumer<T> {
-...
 
-    default void accept(T t) { reply(t);}
-
-    default Consumer<Throwable> errorConsumer() { return this::reject; }
-
-    default Consumer<T> consumer() { return this; }
-
-...
-
-//A promise is a callback and a result as before
-public interface Promise<T> extends Callback<T>, Result<T> {
+    /**
+     * Allows you to pass an existing promise as a handler.
+     * @param promise promise
+     * @return this, fluent
+     */
+    default Promise<T> invokeWithPromise(Promise<T> promise) {
+        thenPromise(promise).invoke();
+        return this;
+    }
 
 ```
 
-If you had the following service.
-
-#### Example integration
 ```java
-...
-     public class EmployeeService  {
-          public void lookupEmployee(String id, Consumer<Employee> employeeConsumer, 
-                                      Consumer<Throwable> errorConsumer) {
-              //lookup employee async.
-              employeeConsumer.accept(employee); // or call errorConsumer(exception);
+    @Test
+    public void testAsyncServiceWithInvokeWithPromise() {
 
-           ...
-     }
+        Promise<URI> promise = Promises.blockingPromise();
+        promise.then(this::handleSuccess)
+                .catchError(this::handleError);
+
+        asyncServiceDiscovery.lookupService(empURI).invokeWithPromise(promise);
+
+        final Expected<URI> expect = promise.expect();
+
+        assertFalse(expect.isEmpty());
+
+        assertNotNull("We have a return from async", returnValue.get());
+        assertNull("There were no errors form async", errorRef.get());
+        assertEquals("The result is the expected result form async", successResult, returnValue.get());
+    }
+
 ```
-
-#### Example integration
-You could call it like this.
-
-```java
-       Promise promise = Promises.promise();
-       promise.catchError((error)->...).then((employee)->...);
-
-       employeeService.lookupEmployee("123", promise.consumer(), promise.errorConsumer());
-```
-
