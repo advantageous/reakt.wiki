@@ -2,7 +2,11 @@ We added some methods to Promise to make testing and using invokable promises ea
 
 
 #### thenPromise, invokeWithPromise
+
 ```java
+...
+interface Promise {
+    ...
     /**
      * Allows you to pass an existing promise as a handler.
      * @param promise promise
@@ -12,7 +16,6 @@ We added some methods to Promise to make testing and using invokable promises ea
         this.catchError(promise::reject).then(promise::resolve);
         return this;
     }
-
 
     /**
      * Allows you to pass an existing promise as a handler.
@@ -26,6 +29,9 @@ We added some methods to Promise to make testing and using invokable promises ea
 
 ```
 
+The above methods are very convienient for unit testing invokable promises.
+
+#### Example using invokeWithPromise for unit testing an Invokable promise
 ```java
     @Test
     public void testAsyncServiceWithInvokeWithPromise() {
@@ -58,4 +64,6 @@ If the `cause` is not a RuntimeException, then it will be wrapped in on of the f
 * RejectedPromiseException - The promise was rejected with a non-runtime Exception.
 * ResultFailedException - The `result` failed due to a non-runtime Exception.
 * ThenHandlerException - The `promise` was successful but your `then` handler or `thenExpect` handler threw an exception.
+
+We added [safe](https://github.com/advantageous/reakt/wiki/Promise.then*-and-catchError) handlers, namely, `thenSafe` and `thenExpect`, so your exceptions don't get lost in an async thread. 
 
