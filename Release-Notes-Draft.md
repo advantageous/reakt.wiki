@@ -1,6 +1,9 @@
+* Added thenPromise to chain a promise to another
+* Added invokeWithPromise for unit testing invokable promises
+* Improved exception handling
+* Added Safe handlers `thenSafe` and `theSafeExpect` to help debug async libs that eat exceptions
+
 We added some methods to Promise to make testing and using invokable promises easier. 
-
-
 #### thenPromise, invokeWithPromise
 
 ```java
