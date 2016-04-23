@@ -133,3 +133,15 @@ public interface Result<T> {
 }
 
 ```
+
+## Exceptions and Results (and Promises)
+
+Reakt throws exceptions when you call `get()` on a `result` or `promise` and the `result` or `promise`
+is in an error state.
+
+If the `cause` is a RuntimeException, then the original exception will be thrown. 
+If the `cause` is not a RuntimeException, then it will be wrapped in on of the following RuntimeExceptions.
+
+* RejectedPromiseException - The promise was rejected with a non-runtime Exception.
+* ResultFailedException - The `result` failed due to a non-runtime Exception.
+* ThenHandlerException - The `promise` was successful but your `then` handler or `thenExpect` handler threw an exception.
