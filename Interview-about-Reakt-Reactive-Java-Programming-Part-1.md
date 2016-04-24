@@ -5,15 +5,20 @@
 > monitoring, a typed actor system, service discovery, etc.
 > QBit’s focus in on reactive microservices with Java.
 > But.....
-> We are often on projects that do not use QBit (RxJava, Vert.x, Java EE), and
-> we have to deal with async calls. We found that we were re-implementing features
+> We sometimes are on projects that do not use QBit (RxJava, Vert.x, Java EE), and
+> we have to deal with async calls.
+> Or we want to write another lib but don't want to bring over all of QBit when 
+> we need just promises and a Reactor.
+> We found that we were re-implementing features
 > that exist in QBit. We wanted a consistent way to deal with callbacks.
 > Many ideas in Reakt are in QBit, but in Reakt there are better names and a
-> more fluent model. This has to do with a lot of experience working with async
+> more fluent model, mainly, because it is our second attempt. 
+> This has to do with a lot of experience working with async
 > APIs like Vert.x, reactive streams, RxJava and Spark
 > and some experience working in the Node.js realm.
-> Even if you don't use QBit, you might want Promises and Streams that are
-> Java 8/9 friendly with lambada and a fluent API.
+> Even if you don't use QBit microservices, you might want Promises and Streams that are
+> Java 8/9 friendly with lambada and a fluent API. 
+> Reakt is about Reactive Java that is Java 8 lambda function friendly and fluent. 
 
 #### Where is Reakt used?
 > There is a bridge included with QBit 1.x. We are starting to use it with all 
@@ -21,6 +26,12 @@
 > We created a bridge so you can use it with 
 > Guava and Vert.x, which means you can use it with the Cassandra
 > API which uses Guava. We plan on writing more bridges. 
+> Also a Promise is a Callback and a Callback is a Java 8 Consumer with 
+> an error Consumer. If you are using Reakt, it does not have to bubble 
+> through your architecture. You can turn promises into Consumers. 
+> Reakt is a small lib for Reactive Java, 
+> it is not a framework or a new programming 
+> language. We try to be agenda free as possible. 
 
 #### What influenced the design or Reakt?
 > We wrote some libs in Node.js to talk to QBit over the Vert.x event bus
@@ -29,8 +40,8 @@
 > JS promises are a lot like Scala promises. 
 > Then the idea hit us, let's create a common Stream/Promises lib that 
 > we can use on every project even if we are not using QBit, and let’s
-> make it better than the one QBit ships with (which we planned to improve for 
-> QBit 2.x anyway).
+> make it better than the one QBit Microservices lib ships 
+> with (which we planned to improve for QBit 2.x anyway).
 ...
 > Let's make the lib easy to use, and interface based so others can use it too
 > and have their own implementations. We hope we can convince other async projects
@@ -38,6 +49,10 @@
 > In the mean time, we will write bridges. We have a bridge for 
 > [Reakt Guava](http://advantageous.github.io/reakt-guava/) and 
 > [Reakt Vertx](http://advantageous.github.io/reakt-vertx/).
+
+#### Will there be a bridge for RxJava and Reactive Streams
+> Reakt does streaming as well and we do have a need for such 
+> a set of bridges. 
 
 
 #### What is the future of Reakt / QBit?
