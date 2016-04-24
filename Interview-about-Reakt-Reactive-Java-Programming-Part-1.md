@@ -4,13 +4,17 @@
 > The problem is that QBit is a full microservices lib with health,
 > monitoring, a typed actor system, service discovery, etc.
 > QBit’s focus in on reactive microservices with Java.
-> But.....
+
+#### Why not just use the QBit Reactive Microservices Lib?
 > We sometimes are on projects that do not use QBit (RxJava, Vert.x, Java EE), and
 > we have to deal with async calls.
-> Or we want to write another lib but don't want to bring over all of QBit when 
+> Other times we want to write another lib but don't want to bring over all of QBit when 
 > we need just promises and a Reactor.
 > We found that we were re-implementing features
-> that exist in QBit. We wanted a consistent way to deal with callbacks.
+> that exist in QBit, and had many one-offs. 
+> We wanted a consistent way to deal with callbacks and streams.
+
+#### What are the differences between QBit Reactive Microservices Lib and Reakt Reactive Java lib?
 > Many ideas in Reakt are in QBit, but in Reakt there are better names and a
 > more fluent model, mainly, because it is our second attempt. 
 > This has to do with a lot of experience working with async
@@ -19,6 +23,8 @@
 > Even if you don't use QBit microservices, you might want Promises and Streams that are
 > Java 8/9 friendly with lambada and a fluent API. 
 > Reakt is about Reactive Java that is Java 8 lambda function friendly and fluent. 
+> QBit 1.5 is using more and more of Reakt and the differences are diminishing.
+> Where there is overlap, expect QBit to move towards Reakt. 
 
 #### Where is Reakt used?
 > There is a bridge included with QBit 1.x. We are starting to use it with all 
@@ -52,7 +58,7 @@
 
 #### Will there be a bridge for RxJava and Reactive Streams
 > Reakt does streaming as well and we do have a need for such 
-> a set of bridges. 
+> a set of bridges. It seems likely. 
 
 
 #### What is the future of Reakt / QBit?
@@ -61,13 +67,14 @@
 > QBit 1.5 has started to use Reakt quite a bit. 
 
 #### I have used Reakt 2.0 What is new in Reakt? 
-> We added invokable promises and `safeThen` and `safeThenExpect`
+> We added ***invokable promises*** and `safeThen` and `safeThenExpect`
 ...
 > Going back to your first question one of reasons we wrote
 > Reakt is because we plan on forking Vert.x to provide an IO only lib called
 > Conekt so we can write clients libs like Elekt and Service Discovery. 
+> Conekt will implement Reakt IO, which is in progress.
 > And, we wanted to use the same Callback/Stream mechanism that we had in
-> QBit, but needed to break that out at the same time.
+> QBit with Conekt, Reactive IO, but needed to break that out at the same time.
 
 #### Ok.. slow down what is an Invokable promise?
 
@@ -89,5 +96,4 @@
 > unit testing frameworks and they leave a lot to be desired. 
 > Also if you are just prototyping, it helps to use a 
 > [blocking promise](https://github.com/advantageous/reakt/wiki/BlockingPromise).
-
 
