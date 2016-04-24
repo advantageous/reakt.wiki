@@ -1,3 +1,7 @@
+## Interview with Rick Hightower about Java Reactive programming and Reakt 
+
+This is a short interview with Rick Hightower about [Reakt - Java Reactive Programming lib for Promises and Streams](http://advantageous.github.io/reakt/). 
+
 
 #### Why did you create Reakt?
 > Good question. Many of the ideas in Reakt were already in QBit.
@@ -97,3 +101,6 @@
 > Also if you are just prototyping, it helps to use a 
 > [blocking promise](https://github.com/advantageous/reakt/wiki/BlockingPromise).
 
+#### We have not talked about Reakt Streams yet. 
+
+Coming soon
