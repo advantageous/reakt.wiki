@@ -17,9 +17,10 @@ Reactor, Stream and Stream Result
 * [Stream](https://github.com/advantageous/reakt/wiki/Stream)
 * [StreamResult](https://github.com/advantageous/reakt/wiki/StreamResult)
 
-* [Reakt Promises and QBit](https://github.com/MammatusTech/qbit-microservices-examples/wiki/QBit's-Reakt-Promise,-Callback-Support)
+
 ---
 * [QBit Reactive Microservices](http://advantageous.github.io/qbit/)
+* [Reakt Promises and QBit](https://github.com/MammatusTech/qbit-microservices-examples/wiki/QBit's-Reakt-Promise,-Callback-Support)
 * [Reakt Reactive Java](http://advantageous.github.io/reakt)
 * [Reakt Guava Bridge](http://advantageous.github.io/reakt-guava/)
 * [QBit Extensions](https://github.com/advantageous/qbit-extensions)
