@@ -8,6 +8,9 @@ The Reactor is a class that enables
 The reakt Reactor is a lot like the QBit Reactor or the Vert.x context.
 It allows you to enable tasks that run in that actors or verticles thread.
 
+The reakt Reactor creates ***replay promises***. Replay promises execute
+in the same thread as the caller. They are "replayed" in the callers thread.
+
 QBit implements a service actor model (similar to Akka type actors),
  and Vert.x implements a Reactor model (like Node.js).
 
