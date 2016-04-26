@@ -5,7 +5,12 @@
 * [Promise.any](https://github.com/advantageous/reakt/wiki/Promises.any)
 * [Blocking Promise](https://github.com/advantageous/reakt/wiki/BlockingPromise)
 * [Invokable Promise](https://github.com/advantageous/reakt/wiki/Invokable-Promise)
-* [Reactor & Replay Promises](https://github.com/advantageous/reakt/wiki/Reactor)
+* [Reactor](https://github.com/advantageous/reakt/wiki/Reactor)
+* [Reactor Replay Promises](https://github.com/advantageous/reakt/wiki/ReplayPromise)
+* [Stream](https://github.com/advantageous/reakt/wiki/Stream)
+* [Result](https://github.com/advantageous/reakt/wiki/Result)
+* [StreamResult](https://github.com/advantageous/reakt/wiki/StreamResult)
+
 
 ---
 * [QBit Reactive Microservices](http://advantageous.github.io/qbit/)
