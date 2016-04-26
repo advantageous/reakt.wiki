@@ -1,4 +1,4 @@
-[Reakt website](http://advantageous.github.io/reakt)
+[Reakt Reactive Java Website](http://advantageous.github.io/reakt)
 
 ## Related Projects
 
