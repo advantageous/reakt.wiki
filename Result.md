@@ -1,4 +1,4 @@
-`Result` is the result of an async operation. This was modeled after Vert.x `AsyncResult` and after the types of results one would deal with in JavaScript.
+`Result` is the result of an async operation. This was modeled after Vert.x `AsyncResult` and after the types of results one would deal with in JavaScript. A `Promise` is both a `Result` and a `Callback`.
 
 
 #### Example usage using then and catchError
