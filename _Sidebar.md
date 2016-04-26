@@ -8,10 +8,13 @@ Java Promises
 * [Invokable Promise](https://github.com/advantageous/reakt/wiki/Invokable-Promise)
 * [Reactor Replay Promises](https://github.com/advantageous/reakt/wiki/ReplayPromise)
 
-Reactor, Stream, Results
+Callback, and async Results
+* [Callback](https://github.com/advantageous/reakt/wiki/Callback)
+* [Result](https://github.com/advantageous/reakt/wiki/Result)
+
+Reactor, Stream and Stream Result
 * [Reactor](https://github.com/advantageous/reakt/wiki/Reactor)
 * [Stream](https://github.com/advantageous/reakt/wiki/Stream)
-* [Result](https://github.com/advantageous/reakt/wiki/Result)
 * [StreamResult](https://github.com/advantageous/reakt/wiki/StreamResult)
 
 
