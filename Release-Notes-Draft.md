@@ -68,5 +68,5 @@ If the `cause` is not a RuntimeException, then it will be wrapped in on of the f
 * ResultFailedException - The `result` failed due to a non-runtime Exception.
 * ThenHandlerException - The `promise` was successful but your `then` handler or `thenExpect` handler threw an exception.
 
-We added [safe](https://github.com/advantageous/reakt/wiki/Promise.then*-and-catchError) handlers, namely, `thenSafe` and `thenExpect`, so your exceptions don't get lost in an async thread. 
+We added [safe](https://github.com/advantageous/reakt/wiki/Promise.then*-and-catchError) handlers, namely, `thenSafe` and `thenSafeExpect`, so your exceptions don't get lost in an async thread. 
 
