@@ -1,3 +1,13 @@
+This is a presentation of different Reakt features in the context of a real application.
+
+This covers usage of 
+* blocking promises
+* `Promises.all`
+* invokable promise
+* Expected values
+* Circuit breakers
+
+
 Let's say you have an async microservices application, and you want to write some unit and integration tests.
 You want the tests to wait until the system starts up. Rather you want the system to notify the test when it id done loading. 
 
@@ -176,6 +186,126 @@ To simulate that for integration testing, we use this mock LeaderElector.
     }
 ```
 
+Notice the call to stream.replay to send a stream of leader elect notifications that this server has been elected
+the leader.
+
+
+```java
+
+import io.advantageous.reakt.Breaker
+import io.advantageous.reakt.Breaker.*
+import io.advantageous.reakt.Expected
+import java.util.function.Function
+import java.util.function.Supplier
+import java.time.Duration.ofMillis as millis
+import java.time.Duration.ofSeconds as seconds
+
+/**
+ * Metrics Collection Service.
+ * Manages finding leader with LeaderElector.
+ */
+class MetricsCollectionServiceImpl
+/**
+ * @param mgmt                            ServiceManagementBundle (from QBit)
+ * *
+ * @param leaderElectorSupplier           leaderElectorSupplier for connecting to the leader elector.
+ * *
+ * @param todoListServiceSupplier todoListServiceSupplier for connecting
+ * *                                        to the todo service.
+ * *
+ * @param metricRepository                metric repo for storing raw metrics
+ */
+(
+        /**
+         * Service management bundle which includes stats collection, Reakt reactor, QBit health management, and more.
+         */
+        private val mgmt: ServiceManagementBundle,
+        /**
+         * Supplies a leader elector interface. LeaderElector is from Elekt.
+         */
+        private val leaderElectorSupplier: Supplier<LeaderElector>,
+        /**
+         * This is used to create a supplier.
+         */
+        private val todoListServiceSupplier: Function<Endpoint, TodoServiceClient>,
+        /**
+         * Metric repository for saving repositories.
+         */
+        private val metricRepository: MetricRepositoryClient)
+: MetricsCollectionService {
+
+
+    /**
+     * The current leaderEndpoint which starts out empty.
+     */
+    private var leaderEndpoint = Expected.empty<Endpoint>()
+    /**
+     * The actual todoService wrapped in a Reakt Circuit breaker.
+     */
+    private var todoService = Breaker.opened<DigitalFootprintServiceClient>()
+    /**
+     * The leader elector we are using, wrapped in Reakt Circuit breaker
+     */
+    private var leaderElectorBreaker: Breaker<LeaderElector> = Breaker.opened()
+    /**
+     * Call count per second.
+     */
+    private var callCount: Long = 0
+
+    init {
+        /*
+         * Check circuit breaker health every 10 seconds.
+         */
+        mgmt.reactor().addRepeatingTask(seconds(10)) {
+            healthCheck()
+        }
+        createLeaderElector()
+        mgmt.reactor().addRepeatingTask(seconds(1)) { throughPut() }
+        mgmt.reactor().addRepeatingTask(millis(100), { flushService(metricRepository) })
+    }
+```
+
+Notice that we are using Reakt [circuit breakers](https://github.com/advantageous/reakt/wiki/Breaker).
+Notice we are using Reakt reactor's `Reactor.addRepeatingTask` to periodically check the health of our repo.
+
+Let's look at the `healthCheck` that runs every 10 seconds to see how circuit breakers work.
+
+```java
+
+    private fun healthCheck() {
+        if (mgmt.isFailing) {
+            logger.warn("CollectionService Health is suspect")
+        } else {
+            logger.debug("CollectionService is Healthy")
+        }
+
+        leaderElectorBreaker.ifBroken {
+            createLeaderElector()
+        }
+
+         /* If the TODO service is broken, i.e. the circuit is open then do... */
+        todoService.ifBroken {
+            /* Check to see if we have a leaderEndpoint. */
+            leaderEndpoint
+                    .ifPresent { leaderEndpoint ->
+                        this.handleNewLeader(leaderEndpoint)
+                    }
+                    /* If we don't have a leaderEndpoint, then look it up. */
+                    .ifEmpty {
+                        /* Look up the endpoint if the elector is not broken. */  
+                        leaderElectorBreaker
+                                .ifOk { elector ->
+                                    this.lookupLeader(elector)
+                                }
+                                .ifBroken {
+                                    logger.warn("We have no leader and the leader elector is down")
+                                }
+                    }
+        }
+    }
+```
+
+The `leaderEndpoint` is an [expected](https://github.com/advantageous/reakt/wiki/Expected) value that might not exist. The methods `ifOk` and `ifBroken` are from circuit breaker. The `ifOk` means the fuse it not burned out. The `ifBroken` means the fuse blew. As you can see combining `Expected` values and services wrapped in `Breaker`s allows us to simplify and reason on what to do if things go down. 
 
 
         
