@@ -17,6 +17,8 @@ Reactor, Stream and Stream Result
 * [Stream](https://github.com/advantageous/reakt/wiki/Stream)
 * [StreamResult](https://github.com/advantageous/reakt/wiki/StreamResult)
 
+Circuit Breaker
+* [Circuit Breaker](https://github.com/advantageous/reakt/wiki/Breaker)
 
 ---
 * [QBit Reactive Microservices](http://advantageous.github.io/qbit/)
