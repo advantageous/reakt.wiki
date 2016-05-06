@@ -1,16 +1,19 @@
 This is a presentation of different Reakt features in the context of a real application.
+I have renamed the classnames and such, but this is from an in-progress microservice.
 
 This covers usage of 
 * blocking promises
 * `Promises.all`
 * invokable promise
 * Expected values
-* Circuit breakers
+* `Circuit` breakers
 * Working with streams
-* AsyncSuppliers
+* Using `AsyncSupplier`s to create downstream services
 * Reakt Guava integration
+* Using `promise.thenMap`
 
 
+## Blocking promise example
 Let's say you have an async microservices application, and you want to write some unit and integration tests.
 You want the tests to wait until the system starts up. Rather you want the system to notify the test when it id done loading. 
 
@@ -44,8 +47,6 @@ object DFTestUtils {
 
 ```
 
-
-
 Notice that we create a promising using `Promises.blockingPromiseNotify(Duration.ofSeconds(4))`.
 We call `loadPromise.get()` to wait until the system load. [`Blocking promises`](https://github.com/advantageous/reakt/wiki/BlockingPromise) are good for testing.
 
@@ -71,7 +72,9 @@ Now we can use the `loadSystem` in our tests. Here is a test that does a health 
     }
 ```
 
-The actual code that loads are system uses an [invokable promise](https://github.com/advantageous/reakt/wiki/Invokable-Promise).
+## Using invokable promises to notify when the entire system is done loading
+
+The actual code that loads our system uses an [invokable promise](https://github.com/advantageous/reakt/wiki/Invokable-Promise).
 
 #### Load system calls Main.run which returns an invokable promise
 ```java
@@ -108,16 +111,18 @@ object Main {
     }
 ```
 
-There is a lot going on here. The `run` method is using `Promises.invokablePromise`. 
+## Working with Promises.all
+There is a lot going on here. The `run` method is using [`Promises.invokablePromise`]((https://github.com/advantageous/reakt/wiki/Invokable-Promise)). 
 Then the `run` method uses [`Promises.all`](https://github.com/advantageous/reakt/wiki/Promises.all) to chain the promise `loadCollectionServicePromise`
-and `loadTodoServicePromise`. The method `Promises.all` is to use when you want all of the promises to
-trigger before the `all` promise triggers. This way you are being notified when both the `createCollectionService` and the `createTodoServiceService` async reply. You don't want to start testing before
+and `loadTodoServicePromise` together. The method `Promises.all` is used when you want all of the promises to
+trigger then the `all` promise triggers. This way you are being notified when both the `createCollectionService` and the `createTodoServiceService` async reply. You don't want to start testing before
 the system is initialized.
+
+## Working with Reakt Streams
 
 The project that I am working on uses leader election from elekt. [Elekt, leadership API lib, ] uses [Reakt streams](https://github.com/advantageous/reakt/wiki/Stream). For testing, we just simulate the [Elekt consul support](http://advantageous.github.io/elekt-consul/).
 
 The LeaderElector looks like this:
-
 
 #### LeaderElector uses Reakt streams support
 ```java
@@ -189,9 +194,11 @@ To simulate that for integration testing, we use this mock LeaderElector.
     }
 ```
 
-Notice the call to stream.replay to send a stream of leader elect notifications that this server has been elected
-the leader.
+Notice the call to `stream.reply` to send a stream of leader elect notifications that this server has been elected the leader.
 
+## Reakt Expected and Circuit breakers
+
+TODO left off here.
 
 ```java
 
