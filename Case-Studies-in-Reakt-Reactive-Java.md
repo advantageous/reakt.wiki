@@ -231,7 +231,7 @@ class MetricsCollectionServiceImpl
  * @param todoListServiceSupplier todoListServiceSupplier for connecting
  * *                                        to the todo service.
  * *
- * @param metricRepository                metric repo for storing raw metrics
+ * @param metricRepository                metric repo for storing metrics
  */
 (
         /**
@@ -393,7 +393,7 @@ Now let's show another example of `Promises.all`. We have a Cassandra service th
 
 ```java
 /**
- * Stores Metric raw data and results into Cassandra.
+ * Stores Metric data and results into Cassandra.
  */
 internal class CassandraMetricRepository
 /**
@@ -478,7 +478,7 @@ in parallel it does not let its caller know via a callback, unless all of the re
      */
     private fun doStoreMetrics(session: Session,
                                   callback: Callback<Boolean>,
-                                  metrics: List<RawMetric>) {
+                                  metrics: List<Metric>) {
 
         logger.debug("Storing metrics {}", metricss.size)
         /* Make many calls to cassandra using its async lib to recordMetrics
@@ -491,7 +491,7 @@ in parallel it does not let its caller know via a callback, unless all of the re
         serviceMgmt.reactor().all(promises)
                 .then {
                     serviceMgmt.increment("bulk.store.success);
-                    logger.info("Raw metrics were stored {}", metrics.size)
+                    logger.info("metrics were stored {}", metrics.size)
                     callback.resolve(true)
                 }
                 .catchError { error ->
@@ -516,8 +516,8 @@ The `doStoreMetric` uses Reakt Guava/Cassandra integration to turn a ListableFut
 import io.advantageous.reakt.guava.Guava.registerCallback
 
     private fun doStoreMetric(session: Session,
-                                metric : RawMetric): Promise<Boolean> {
-        val resultSetFuture = session.executeAsync(QueryBuilder.insertInto(RAW_METRICS_TABLE)
+                                metric : Metric): Promise<Boolean> {
+        val resultSetFuture = session.executeAsync(QueryBuilder.insertInto(METRICS_TABLE)
                 .value("employeeId", metric.employeeId)
                 .value("metricType", metric.metricType.name.toLowerCase())
                 .value("metricName", metric.metricName)
