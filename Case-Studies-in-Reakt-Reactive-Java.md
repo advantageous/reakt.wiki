@@ -29,7 +29,7 @@ import io.advantageous.qbit.util.PortUtils
 import io.advantageous.reakt.AsyncSupplier
 import io.advantageous.reakt.promise.Promises
 
-object DFTestUtils {
+object TestUtils {
 
     val adminPort : AtomicInteger = AtomicInteger(9090)
     val eventBusPort : AtomicInteger = AtomicInteger(8080)
@@ -566,7 +566,7 @@ override fun collectTodo(callback: Callback<Boolean>,
                                 doCollectWithCallback(callback, todoList, todoService1)
                             }
                             .ifBroken {
-                                mgmt.increment("collect.call.df.service.broken")
+                                mgmt.increment("collect.call.todo.service.broken")
                                 logger.error("Connection to todoService is down.")
                                 mgmt.increment("collect.broken")
                             }
