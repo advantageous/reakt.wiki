@@ -7,6 +7,7 @@ This covers usage of
 * invokable promise
 * Expected values
 * `Circuit` breakers
+* Working with the `Reactor`
 * Working with streams
 * Using `AsyncSupplier`s to create downstream services
 * Reakt Guava integration
@@ -158,10 +159,10 @@ public interface LeaderElector {
 
 ```
 
-To simulate that for integration testing, we use this mock LeaderElector. 
+To simulate that for integration testing, we use this mock `LeaderElector`. 
 
 #### Using a test LeaderElector stream for integration testing
-```
+```java
 
     private fun createLeaderElector(): Supplier<LeaderElector> {
         return Supplier {
@@ -198,8 +199,14 @@ Notice the call to `stream.reply` to send a stream of leader elect notifications
 
 ## Reakt Expected and Circuit breakers
 
-TODO left off here.
+It is important to monitor the health of your system, and sometimes it is good not to beat a 
+dead horse. If downstream services are broken there is no point in using them until the are fixed.
+In Reakt we use Circuit Breakers and Expected to handle when some service is support to be there or some
+value is expected. 
 
+Let's demonstrate this with `MetricsCollectionServiceImpl`.
+
+#### MetricsCollectionServiceImpl
 ```java
 
 import io.advantageous.reakt.Breaker
@@ -277,9 +284,11 @@ class MetricsCollectionServiceImpl
 
 Notice that we are using Reakt [circuit breakers](https://github.com/advantageous/reakt/wiki/Breaker).
 Notice we are using Reakt reactor's `Reactor.addRepeatingTask` to periodically check the health of our repo.
+[Reakt's Reactor](https://github.com/advantageous/reakt/wiki/Reactor) is used to manage callbacks so they execute on this thread, callback timeouts, and repeating tasks.
 
 Let's look at the `healthCheck` that runs every 10 seconds to see how circuit breakers work.
 
+#### healthCheck that runs every 10 seconds via a Reakt Reactor task
 ```java
 
     private fun healthCheck() {
@@ -315,10 +324,11 @@ Let's look at the `healthCheck` that runs every 10 seconds to see how circuit br
     }
 ```
 
-The `leaderEndpoint` is an [expected](https://github.com/advantageous/reakt/wiki/Expected) value that might not exist. The methods `ifOk` and `ifBroken` are from circuit breaker. The `ifOk` means the fuse it not burned out. The `ifBroken` means the fuse blew. As you can see combining `Expected` values and services wrapped in `Breaker`s allows us to simplify and reason on what to do if things go down. 
+The `leaderEndpoint` is an [expected](https://github.com/advantageous/reakt/wiki/Expected) value that might not exist. The methods `ifOk` and `ifBroken` are from circuit breaker. The `ifOk` means the fuse it not burned out. The `ifBroken` means the fuse blew. As you can see combining `Expected` values and services wrapped in `Breaker`s allows us to simplify and reasoning on what to do if things go down. 
 
 When a fuse opens or breaks, then we can work around it. Here is how we mark a broken breaker.
 
+#### Marking a service Breaker as broken (the fuse is open)
 ```java
         try {
             leaderElectorBreaker = Breaker.operational(leaderElectorSupplier.get())
@@ -344,10 +354,13 @@ When a fuse opens or breaks, then we can work around it. Here is how we mark a b
 ```
 
 Notice the use of `Breaker.operational` to denote that we have a new service to work with that should work.
-Then if the service fails, we could mark it has broken with `Breaker.broken`.
+Then if the service fails, we mark it has broken with `Breaker.broken`.
+
+## Working with Reakt Streams
 
 Here is us handling the election stream that we showed a mock-up of earlier.
 
+#### Working with Reakt Streams
 ```java
 
     private fun handleElectionStream(leaderElector: LeaderElector) {
@@ -417,8 +430,9 @@ internal class CassandraMetricRepository
 Notice that we create our `sessionBreaker`, which is our reference to Cassandra as an opened Circuit.
 We define a `sessionAsyncSupplier` An [`AsyncSupplier`](https://github.com/advantageous/reakt/wiki/Full-example-using-Promises.all,-promises,-AsyncCallback-and-Reakt-Guava-bridge-to-implement-Cassandra-repository.) is also from Reakt. It is like a regular Supplier except it is async. 
 
-We use the reactor to define a repeating task to check the health of the Cassandra connection.
+We use the [reactor](https://github.com/advantageous/reakt/wiki/Reactor) to define a repeating task to check the health of the Cassandra connection.
 
+#### Using the reactor
 ```java
     init {
 
@@ -437,6 +451,7 @@ There we check for the health of our Cassandra session and if it goes down, we t
 
 We use the circuit breaker to do alternative logic if our connection goes down.
 
+#### using alternative Breaker logic 
 ```java
 
     override fun recordMetrics(callback: Callback<Boolean>, metrics: List<Metric>) {
@@ -454,6 +469,7 @@ The method `doStoreMetrics` stores many records to Cassandra asynchronously, and
 in parallel it does not let its caller know via a callback, unless all of the records were stored.
 
 
+#### Using reactor.all to coordinate many async calls
 ```java
 
     /**
@@ -478,7 +494,7 @@ in parallel it does not let its caller know via a callback, unless all of the re
                     callback.resolve(true)
                 }
                 .catchError { error ->
-                    serviceMgmt.increment("bulk.store.success);
+                    serviceMgmt.increment("bulk.store.error);
                     logger.error("Problem storing metrics ${metrics.size}", error)
                     callback.reject(error)
                 }
@@ -493,6 +509,7 @@ all of those promises into a single promise.
 
 The `doStoreMetric` uses Reakt Guava/Cassandra integration to turn a ListableFuture into a Reakt promise.
 
+#### Working with Reakt Cassandra / Guava support, and using thenMap
 ```java
 
 import io.advantageous.reakt.guava.Guava.registerCallback
@@ -531,4 +548,7 @@ import io.advantageous.reakt.guava.Guava.registerCallback
 
 ```
 
+## Using thenMap to convert a promise into another type of Promise
 Notice we use `registerCallback` from the [Reakt Guava integration](http://advantageous.github.io/reakt-guava/) to convert the future into a promise. We also use [`promise.thenMap`](https://github.com/advantageous/reakt/wiki/Promise.thenMap) to convert a Promise<ResultSet> into a Promise<Boolean>.
+
+I hope you enjoyed this article. It links back to areas of the Reakt documentation where you can find more details.
