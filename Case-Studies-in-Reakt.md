@@ -48,7 +48,7 @@ object DFTestUtils {
 ```
 
 Notice that we create a promising using `Promises.blockingPromiseNotify(Duration.ofSeconds(4))`.
-We call `loadPromise.get()` to wait until the system load. [`Blocking promises`](https://github.com/advantageous/reakt/wiki/BlockingPromise) are good for testing.
+We call `loadPromise.get()` to wait until the system loads. [`Blocking promises`](https://github.com/advantageous/reakt/wiki/BlockingPromise) are good for testing.
 
 Now we can use the `loadSystem` in our tests. Here is a test that does a health check against a running server. 
 
