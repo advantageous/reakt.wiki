@@ -556,18 +556,18 @@ Notice we use `registerCallback` from the [Reakt Guava integration](http://advan
 
 #### Using invokeWithReactor
 ```java
-override fun collectWithAck(callback: Callback<Boolean>,
-                                rawMetrics: List<RawMetric>) {
+override fun collectTodo(callback: Callback<Boolean>,
+                                todoList: List<Todo>) {
         callCount++
-        metricRepository.recordRawMetrics(rawMetrics)
+        todoRepo.recordTodoList(todoList)
                 .then { ok ->
-                    digitalFootprintService
-                            .ifOk { digitalFootprintService1 ->
-                                doCollectWithCallback(callback, rawMetrics, digitalFootprintService1)
+                    todoService
+                            .ifOk { todoService1 ->
+                                doCollectWithCallback(callback, todoList, todoService1)
                             }
                             .ifBroken {
                                 mgmt.increment("collect.call.df.service.broken")
-                                logger.error("Connection to DigitalFootprintService is down.")
+                                logger.error("Connection to todoService is down.")
                                 mgmt.increment("collect.broken")
                             }
                 }
@@ -580,8 +580,7 @@ override fun collectWithAck(callback: Callback<Boolean>,
     }
 ```
 
-You can invoke invokable promises in the context of a `Reactor`. This allows the callback handlers
-from the promises to run in the same thread as the service actor or event loop.
+You can invoke invokable promises in the context of a `Reactor` by using `.invokeWithReactor(mgmt.reactor())`. This allows the callback handlers from the promises to run in the same thread as the service actor or event loop.
 
 ## Conclusion
 I hope you enjoyed this article. It links back to areas of the [Reakt documentation](https://github.com/advantageous/reakt/wiki) where you can find more details. If you are new to Reakt and what to understand the question [Why Reakt and What is Reakt I suggest reading this](https://github.com/advantageous/reakt/wiki/Overview-of-Reakt). Also this [interview about Reakt](https://github.com/advantageous/reakt/wiki/Interview-about-Reakt-Reactive-Java-Programming-Part-1) might help.
