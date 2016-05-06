@@ -17,7 +17,8 @@ Reactor, Stream and Stream Result
 * [Stream](https://github.com/advantageous/reakt/wiki/Stream)
 * [StreamResult](https://github.com/advantageous/reakt/wiki/StreamResult)
 
-Circuit Breaker
+Expected & Circuit Breaker
+* [Expected](https://github.com/advantageous/reakt/wiki/Expected)
 * [Circuit Breaker](https://github.com/advantageous/reakt/wiki/Breaker)
 
 ---
