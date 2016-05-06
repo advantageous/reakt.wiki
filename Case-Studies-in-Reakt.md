@@ -120,7 +120,7 @@ the system is initialized.
 
 ## Working with Reakt Streams
 
-The project that I am working on uses leader election from elekt. [Elekt, leadership API lib, ] uses [Reakt streams](https://github.com/advantageous/reakt/wiki/Stream). For testing, we just simulate the [Elekt consul support](http://advantageous.github.io/elekt-consul/).
+The project that I am working on uses leader election from elekt. [Elekt, leadership API lib,](https://github.com/advantageous/elekt) uses [Reakt streams](https://github.com/advantageous/reakt/wiki/Stream). For testing, we just simulate the [Elekt consul support](http://advantageous.github.io/elekt-consul/).
 
 The LeaderElector looks like this:
 
