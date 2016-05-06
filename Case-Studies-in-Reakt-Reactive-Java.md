@@ -32,14 +32,14 @@ import io.advantageous.reakt.promise.Promises
 object TestUtils {
 
     val adminPort : AtomicInteger = AtomicInteger(9090)
-    val eventBusPort : AtomicInteger = AtomicInteger(8080)
+    val servicePort : AtomicInteger = AtomicInteger(8080)
 
     fun loadSystem(): ServicePlatform {
         /** Load System. */
         val loadPromise = Promises.blockingPromiseNotify(Duration.ofSeconds(4))
         val servicePlatform = servicePlatform().withNamespace(Constants.TODO_SERVICE)
                 .setWaitForStartup(true).setAdminPort(PortUtils.findOpenPortStartAt(adminPort.andIncrement))
-                .setEventBusPort(PortUtils.findOpenPortStartAt(eventBusPort.andIncrement))
+                .setServicePort(PortUtils.findOpenPortStartAt(servicePort.andIncrement))
         Main.run(servicePlatform).invokeWithPromise(loadPromise)
         
         loadPromise.get() //Wait for the system to load before we start.
