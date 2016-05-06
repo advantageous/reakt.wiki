@@ -1,7 +1,8 @@
 This is a presentation of different Reakt features in the context of a real application.
 I have renamed the classnames and such, but this is from an in-progress microservice.
+It demonstrates where you would use the Reakt pieces to build a reactive Java application.
 
-This covers usage of 
+This covers usage of Reakt:
 * blocking promises
 * `Promises.all`
 * invokable promise
@@ -551,4 +552,36 @@ import io.advantageous.reakt.guava.Guava.registerCallback
 ## Using thenMap to convert a promise into another type of Promise
 Notice we use `registerCallback` from the [Reakt Guava integration](http://advantageous.github.io/reakt-guava/) to convert the future into a promise. We also use [`promise.thenMap`](https://github.com/advantageous/reakt/wiki/Promise.thenMap) to convert a Promise<ResultSet> into a Promise<Boolean>.
 
+## Using invokable Promises inside of an Actor or Managed event loop
+
+#### Using invokeWithReactor
+```java
+override fun collectWithAck(callback: Callback<Boolean>,
+                                rawMetrics: List<RawMetric>) {
+        callCount++
+        metricRepository.recordRawMetrics(rawMetrics)
+                .then { ok ->
+                    digitalFootprintService
+                            .ifOk { digitalFootprintService1 ->
+                                doCollectWithCallback(callback, rawMetrics, digitalFootprintService1)
+                            }
+                            .ifBroken {
+                                mgmt.increment("collect.call.df.service.broken")
+                                logger.error("Connection to DigitalFootprintService is down.")
+                                mgmt.increment("collect.broken")
+                            }
+                }
+                .catchError { error ->
+                    mgmt.setFailing()
+                    logger.error("Connection to cassandra is down.", error)
+                    callback.reject("Connection to cassandra is down. " + error.message, error)
+                }
+                .invokeWithReactor(mgmt.reactor())
+    }
+```
+
+You can invoke invokable promises in the context of a `Reactor`. This allows the callback handlers
+from the promises to run in the same thread as the service actor or event loop.
+
+## Conclusion
 I hope you enjoyed this article. It links back to areas of the [Reakt documentation](https://github.com/advantageous/reakt/wiki) where you can find more details. If you are new to Reakt and what to understand the question [Why Reakt and What is Reakt I suggest reading this](https://github.com/advantageous/reakt/wiki/Overview-of-Reakt). Also this [interview about Reakt](https://github.com/advantageous/reakt/wiki/Interview-about-Reakt-Reactive-Java-Programming-Part-1) might help.
