@@ -15,7 +15,7 @@ This covers usage of
 
 ## Blocking promise example
 Let's say you have an async microservices application, and you want to write some unit and integration tests.
-You want the tests to wait until the system starts up. Rather you want the system to notify the test when it id done loading. 
+You want the tests to wait until the system starts up. Rather you want the system to notify the test when it is done loading. 
 
 > NOTE: The examples below are written in Kotlin which is a JVM language from Idea. I use Kotlin because
 the example are easier to read and take up less space. If you know Java 8, you should follow no problem. Think of it like pseudo code. Kotlin works well with Java classes and such.
