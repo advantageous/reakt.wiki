@@ -6,6 +6,9 @@ This covers usage of
 * invokable promise
 * Expected values
 * Circuit breakers
+* Working with streams
+* AsyncSuppliers
+* Reakt Guava integration
 
 
 Let's say you have an async microservices application, and you want to write some unit and integration tests.
@@ -242,7 +245,7 @@ class MetricsCollectionServiceImpl
     /**
      * The actual todoService wrapped in a Reakt Circuit breaker.
      */
-    private var todoService = Breaker.opened<DigitalFootprintServiceClient>()
+    private var todoService = Breaker.opened<TodoServiceClient>()
     /**
      * The leader elector we are using, wrapped in Reakt Circuit breaker
      */
@@ -307,5 +310,218 @@ Let's look at the `healthCheck` that runs every 10 seconds to see how circuit br
 
 The `leaderEndpoint` is an [expected](https://github.com/advantageous/reakt/wiki/Expected) value that might not exist. The methods `ifOk` and `ifBroken` are from circuit breaker. The `ifOk` means the fuse it not burned out. The `ifBroken` means the fuse blew. As you can see combining `Expected` values and services wrapped in `Breaker`s allows us to simplify and reason on what to do if things go down. 
 
+When a fuse opens or breaks, then we can work around it. Here is how we mark a broken breaker.
 
+```java
+        try {
+            leaderElectorBreaker = Breaker.operational(leaderElectorSupplier.get())
+            leaderElectorBreaker
+                    .ifOk { this.lookupLeader(it) }
+                    .ifBroken {
+                        logger.error("Unable to connect to leader supplier")
+                    }
+
+            if (leaderElectorBreaker.isOk)
+                mgmt.increment("leader.elector.create.success")
+            else
+                mgmt.increment("leader.elector.create.fail")
+
+            leaderElectorBreaker.ifOk {
+                this.handleElectionStream(it)
+            }
+        } catch (ex: Exception) {
+            mgmt.increment("leader.elector.create.fail.exception")
+            logger.error("Unable to connect to leader supplier", ex)
+            leaderElectorBreaker = Breaker.broken<LeaderElector>()
+        }
+```
+
+Notice the use of `Breaker.operational` to denote that we have a new service to work with that should work.
+Then if the service fails, we could mark it has broken with `Breaker.broken`.
+
+Here is us handling the election stream that we showed a mock-up of earlier.
+
+```java
+
+    private fun handleElectionStream(leaderElector: LeaderElector) {
+        leaderElector.leadershipChangeNotice { result ->
+            result
+                    .catchError { error -> // Run on this service thread
+                        mgmt.reactor()
+                                .deferRun {
+                                    logger.error("Error handling election stream")
+                                    mgmt.increment("leader.stream.elect.error")
+                                    this.leaderElectorBreaker = broken<LeaderElector>()
+                                    createLeaderElector()
+                                }
+                    }
+                    .then { endpoint -> // Run on this service thread
+                        mgmt.reactor().deferRun {
+                            mgmt.increment("leader.stream.elect.notify")
+                            logger.info("New Leader Notify {} {}", endpoint.host, endpoint.port)
+                            handleSuccessfulLeaderLookupOrStream(endpoint)
+                        }
+                    }
+        }
+    }
+```
         
+Notice that we use `reactor.deferRun` so we can handle this stream on this services thread.
+
+Now let's show another example of `Promises.all`. We have a Cassandra service that wants to write a heap of records to the DB. It wants to write the records in parallel.
+
+```java
+/**
+ * Stores Metric raw data and results into Cassandra.
+ */
+internal class CassandraMetricRepository
+/**
+ * @param sessionAsyncSupplier supplier to supply Cassandra session.
+ * @param serviceMgmt              serviceMgmt to manage callbacks and repeating tasks.
+ * @param promise              returns when cassandra initializes.
+ *
+ */
+(
+        /**
+         * Cassandra Session supplier.
+         */
+        private val sessionAsyncSupplier: AsyncSupplier<Session>,
+        /**
+         * QBit serviceMgmt for repeating tasks, stats, time and callbacks that execute on the caller's thread.
+         */
+        private val serviceMgmt: ServiceManagementBundle,
+        promise: Promise<Boolean>) : MetricRepositoryService {
+    /**
+     * generate the sequence for backup.
+     */
+    private val sequenceGen = AtomicLong(2)
+    /**
+     * Reference to the cassandra session which get connected to async.
+     */
+    private var sessionBreaker = Breaker.opened<Session>()
+    /**
+     * Error counts from Cassandra driver for the last time period.
+     */
+    private val errorCount = AtomicLong()
+...
+
+```
+
+Notice that we create our `sessionBreaker`, which is our reference to Cassandra as an opened Circuit.
+We define a `sessionAsyncSupplier` An [`AsyncSupplier`](https://github.com/advantageous/reakt/wiki/Full-example-using-Promises.all,-promises,-AsyncCallback-and-Reakt-Guava-bridge-to-implement-Cassandra-repository.) is also from Reakt. It is like a regular Supplier except it is async. 
+
+We use the reactor to define a repeating task to check the health of the Cassandra connection.
+
+```java
+    init {
+
+        /* Connect the Cassandra session. */
+        connectSession(promise)
+
+        /*
+             This makes sure we are connected.
+             It provides circuit breaker if sessionBreaker is down to auto reconnect.
+         */
+        serviceMgmt.reactor().addRepeatingTask(Duration.ofSeconds(5)) { this.cassandraCircuitBreaker() }
+    }
+```
+
+There we check for the health of our Cassandra session and if it goes down, we try to reconnect just like before.
+
+We use the circuit breaker to do alternative logic if our connection goes down.
+
+```java
+
+    override fun recordMetrics(callback: Callback<Boolean>, metrics: List<Metric>) {
+        sessionBreaker()
+                /* if we are not connected, fail fast. */
+                .ifBroken { callback.reject("Not connected to Cassandra") }
+                /* If we are connected then call cassandra. */
+                .ifOk { session -> doStoreMetrics(session, callback, metrics) }
+    }
+```
+
+Note the use of `ifBroken` and `ifOk`. This way we can control the reconnect.
+
+The method `doStoreMetrics` stores many records to Cassandra asynchronously, and even though it saves records
+in parallel it does not let its caller know via a callback, unless all of the records were stored.
+
+
+```java
+
+    /**
+     * Does the low level cassandra storage.
+     */
+    private fun doStoreMetrics(session: Session,
+                                  callback: Callback<Boolean>,
+                                  metrics: List<RawMetric>) {
+
+        logger.debug("Storing metrics {}", metricss.size)
+        /* Make many calls to cassandra using its async lib to recordMetrics
+        each imprint. */
+        val promises = metrics.map({ metric -> doStoreMetric(session, metric) }).toList()
+        /*
+         * Create a parent promise to contain all of the promises we
+         * just created for each imprint.
+         */
+        serviceMgmt.reactor().all(promises)
+                .then {
+                    serviceMgmt.increment("bulk.store.success);
+                    logger.info("Raw metrics were stored {}", metrics.size)
+                    callback.resolve(true)
+                }
+                .catchError { error ->
+                    serviceMgmt.increment("bulk.store.success);
+                    logger.error("Problem storing metrics ${metrics.size}", error)
+                    callback.reject(error)
+                }
+    }
+```
+
+It does this call coordination by using `reactor.all` to create a promise that only replies
+if all of the other promise reply. The method `doStoreMetric` returns a single promise. We use
+Kotlin streams (just like Java streams but more concise) to turn the list of metrics into 
+a list of calls to `doStoreMetric` into a list of `Promises` which we then pass to `reactor.all` to make
+all of those promises into a single promise. 
+
+The `doStoreMetric` uses Reakt Guava/Cassandra integration to turn a ListableFuture into a Reakt promise.
+
+```java
+
+import io.advantageous.reakt.guava.Guava.registerCallback
+
+    private fun doStoreMetric(session: Session,
+                                metric : RawMetric): Promise<Boolean> {
+        val resultSetFuture = session.executeAsync(QueryBuilder.insertInto(RAW_METRICS_TABLE)
+                .value("employeeId", metric.employeeId)
+                .value("metricType", metric.metricType.name.toLowerCase())
+                .value("metricName", metric.metricName)
+                .value("provider", metric.provider)
+                .value("externalId", metric.externalId)
+                .value("value", metric.value)
+                .value("surrogateKey", metric.surrogateKey)
+                .value("created_at", metric.timestamp))
+        return createPromiseFromResultSetFutureForStore(resultSetFuture, "Storing Metric")
+    }
+
+
+    private fun createPromiseFromResultSetFutureForStore(resultSetFuture: ResultSetFuture,
+                                                         message: String): Promise<Boolean> {
+
+        val resultSetPromise = serviceMgmt.reactor().promise<ResultSet>()
+
+        val promise = resultSetPromise.thenMap({ it.wasApplied() }).catchError { error ->
+            if (error is DriverException) {
+                callback.ifPresent { callback1 -> callback1.reject(error.message, error) }
+                logger.error("Error " + message, error)
+                errorCount.incrementAndGet()
+            }
+        }
+        registerCallback<ResultSet>(resultSetFuture, resultSetPromise)
+        return promise
+    }
+
+
+```
+
+Notice we use `registerCallback` from the [Reakt Guava integration](http://advantageous.github.io/reakt-guava/) to convert the future into a promise. We also use [`promise.thenMap`](https://github.com/advantageous/reakt/wiki/Promise.thenMap) to convert a Promise<ResultSet> into a Promise<Boolean>.
