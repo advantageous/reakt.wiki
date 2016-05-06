@@ -551,4 +551,4 @@ import io.advantageous.reakt.guava.Guava.registerCallback
 ## Using thenMap to convert a promise into another type of Promise
 Notice we use `registerCallback` from the [Reakt Guava integration](http://advantageous.github.io/reakt-guava/) to convert the future into a promise. We also use [`promise.thenMap`](https://github.com/advantageous/reakt/wiki/Promise.thenMap) to convert a Promise<ResultSet> into a Promise<Boolean>.
 
-I hope you enjoyed this article. It links back to areas of the Reakt documentation where you can find more details.
+I hope you enjoyed this article. It links back to areas of the [Reakt documentation](https://github.com/advantageous/reakt/wiki) where you can find more details. If you are new to Reakt and what to understand the question [Why Reakt and What is Reakt I suggest reading this](https://github.com/advantageous/reakt/wiki/Overview-of-Reakt). Also this [interview about Reakt](https://github.com/advantageous/reakt/wiki/Interview-about-Reakt-Reactive-Java-Programming-Part-1) might help.
