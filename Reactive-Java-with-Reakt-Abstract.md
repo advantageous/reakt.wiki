@@ -1,12 +1,12 @@
-Reakt provides promises, streams and the Reakt Reactor to handle asynchroous call coordination. It was influenced by the design of Promises in ES6.
+Reakt provides promises, streams and the Reakt Reactor to handle asynchronous call coordination. It was influenced by the design of Promises in ES6.
 
 You want to async call serviceA, then serviceB, take the results of serviceA & serviceB, then call serviceC. Then based on the results of call C, call D or E and then return the results to the original caller. Calls to A, B, C, D and E are all async calls and none should take longer than 10 seconds, if they do, then return a timeout to the original caller. The whole async call sequence should timeout in 20 seconds if it does not complete, and also check for circuit breakers, and provide back pressure feedback so the system does not have cascading failures.
 
 Reakt was created as part of another project to do call async call coordination. Reakt split out the call coordination which is more of a generalized async handling concern.
 
-Reakt already has extention libraries for Guava/Cassandra and Vert.x, and QBit supports Reakt. 
+Reakt already has extension libraries for Guava/Cassandra and Vert.x, and QBit supports Reakt. 
 
-Reakt is a utility lib for async call coordination. It is open source under the Apache 2 licences. Splitting out call coordination into a second lib alowed us to focus on async call coordination on the JVM, and making that experience clean and enjoyable by using ideas from Promises from ES6, but adapting them for the JVM.
+Reakt is a utility lib for async call coordination. It is open source under the Apache 2 licenses. Splitting out call coordination into a second library allowed us to focus on async call coordination on the JVM, and making that experience clean and enjoyable by using ideas from Promises from ES6, but adapting them for the JVM.
 
 Reactive programming centers around data event flows and propagation of change. There are many example of reactive programming: spreadsheets, Swing event loop, the Vert.x event bus, Node.js event loop and the JavaScript browser event loop.
 
@@ -16,7 +16,7 @@ Object-oriented reactive programming (OORP) combines object oriented programming
 
 Promises are a common way to manage streams of event data into actionable responses. 
 
-While, events and streams are great for things that can happen multiple times — keyup, touchstart, or event a user action stream from Kafka, etc. With those types of events there is little concern for what happened before per se. 
+While, events and streams are great for things that can happen multiple times — keyup, or event a user action stream for Kafka, etc. With those types of events there is little concern for what happened before per se. 
 
 However, when dealing with service calls and data repositories, you want to handle a response with a specific next action, and a different action if there was an error or timeout from the responses.
 
