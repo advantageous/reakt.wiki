@@ -1,4 +1,4 @@
-Promise.thenMap converts one type of promise into another.
+The method `Promise.thenMap` converts one type of promise into another.
 
 Let's say for example you are storing data into Cassandra.
 You want to convert a promise that returns a `Cassandra ResultSet` into a promise that returns a `Boolean`.
