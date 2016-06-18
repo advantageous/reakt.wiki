@@ -1,7 +1,7 @@
 
 We have `all` functionality with promises. You can create a promise that waits on all `promise`s passed to it to be async returned.
 
-#### Promise.all example
+#### Promises.all example
 ```java
         /** Employee service. */
         EmployeeService employeeService = ...
@@ -12,7 +12,7 @@ We have `all` functionality with promises. You can create a promise that waits o
 
 
         /* Promise that returns when all employees are returned. */
-        final Promise<Void> allPromise = Promise.all(promise1, promise2);
+        final Promise<Void> allPromise = Promises.all(promise1, promise2);
 
 
         allPromise.then(nil -> System.out.println("All DONE!"));
@@ -83,7 +83,7 @@ public interface Promises ...{
      * @return returns replay promise so promise can be replayed in caller's thread.
      */
     static ReplayPromise<Void> allReplay(final Duration timeout, Promise<?>... promises) {
-        return Promise.allReplay(timeout, System.currentTimeMillis(), promises);
+        return Promises.allReplay(timeout, System.currentTimeMillis(), promises);
     }
 ...
 ```
@@ -154,7 +154,7 @@ import io.advantageous.reakt.Promises.promise;
         Promise<Employee> promise1 = Promises.promise();
         Promise<Employee> promise2 = Promises.promise();
 
-        final Promise<Void> promise = Promise.allBlocking(promise1, promise2);
+        final Promise<Void> promise = Promises.allBlocking(promise1, promise2);
 
         assertFalse(promise.complete());
 
@@ -185,7 +185,7 @@ import io.advantageous.reakt.Promises.promise;
 
 
         /* Promise that returns when all employees are returned. */
-        final Promise<Void> promise = Promise.all(promise1, promise2);
+        final Promise<Void> promise = Promises.all(promise1, promise2);
 
 
         promise.then(nil -> System.out.println("DONE!"));
@@ -221,7 +221,7 @@ import io.advantageous.reakt.Promises.promise;
         Promise<Employee> promise1 = Promises.promise();
         Promise<Employee> promise2 = Promises.promise();
 
-        final ReplayPromise<Void> promise = Promise.allReplay(Duration.ofMillis(1000),
+        final ReplayPromise<Void> promise = Promises.allReplay(Duration.ofMillis(1000),
                 promise1, promise2);
 
         assertFalse(promise.complete());
