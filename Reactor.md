@@ -36,7 +36,7 @@ Here is a high level list of Reactor methods.
 * `deferRun(Runnable runnable)` run a task on this thread as soon as you can
 *  `static reactor(...)` create a reactor
 *  `all(...)` create a promise that does not async return until all promises async return. (you can pass a timeout)
-*  `all(...)` create a promise that does not async return until one of the promises async return. (you can pass a timeout)
+*  `any(...)` create a promise that does not async return until one of the promises async return. (you can pass a timeout)
 * `process` process all tasks, callbacks.
 
 
