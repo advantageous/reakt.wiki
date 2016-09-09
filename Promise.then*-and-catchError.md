@@ -7,6 +7,7 @@ Different types of promises handlers.
 * `thenSafe` - use this to report errors with async call and your handler
 * `thenSafeExpected` - same as `thenSafe` but used where the result could be null
 * `thenMap` - converts one type of promise into another type of promise
+* `catchError` - handles an exception
 
 ## thenExpect and thenSafeExpect
 
