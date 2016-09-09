@@ -1,7 +1,7 @@
 
 We have `all` functionality with promises. You can create a promise that waits on all `promise`s passed to it to be async returned.
 
-#### All example using Guava Reakt lib for Cassandra
+#### All example using Guava Reakt with for Cassandra
 ```java
 Promises.all(
  //Call to save Todo item in two table, don't respond until 
