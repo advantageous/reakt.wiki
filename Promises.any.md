@@ -21,22 +21,15 @@ reactor.any(Duration.ofSeconds(30),
                 .thenSafe(enqueued -> logger.info("Sent to queue")),
         reactor.all(Duration.ofSeconds(15),
 
-                //Call to save Todo item in two table, don't respond until both calls come back from Cassandra.
+                //Call to save Todo item in two table, don't respond until both calls come back.
                 // First call to cassandra.
                 futureToPromise(
-                        session.executeAsync(insertInto("Todo")
-                                .value("id", todo.getId())
-                                .value("updatedTime", todo.getUpdatedTime())
-                                .value("createdTime", todo.getCreatedTime())
-                                .value("name", todo.getName())
-                                .value("description", todo.getDescription()))
+                        session.executeAsync(insertInto("Todo")...)
                 ).catchError(error -> recordCassandraError("add.todo", error))
                         .thenSafe(resultSet -> handleResultFromAdd(resultSet, "add.todo")),
                 // Second call to cassandra.
                 futureToPromise(
-                        session.executeAsync(insertInto("TodoLookup")
-                                .value("id", todo.getId())
-                                .value("updatedTime", todo.getUpdatedTime()))
+                        session.executeAsync(insertInto("TodoLookup")...)
                 ).catchError(error -> recordCassandraError("add.lookup", error))
                         .thenSafe(resultSet -> handleResultFromAdd(resultSet, "add.lookup"))
         )
