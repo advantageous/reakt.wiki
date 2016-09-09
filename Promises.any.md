@@ -21,7 +21,7 @@ reactor.any(Duration.ofSeconds(30),
                 .thenSafe(enqueued -> logger.info("Sent to queue")),
         reactor.all(Duration.ofSeconds(15),
 
-                //Call to save Todo item in two table, don't respond until both calls come back.
+                //Call to save Todo in two table, don't respond until both calls come back.
                 // First call to cassandra.
                 futureToPromise(
                         session.executeAsync(insertInto("Todo")...)
