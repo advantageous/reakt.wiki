@@ -1,6 +1,32 @@
 
 We have `all` functionality with promises. You can create a promise that waits on all `promise`s passed to it to be async returned.
 
+#### All example using Guava Reakt lib for Cassandra
+```java
+Promises.all(
+
+ //Call to save Todo item in two table, don't respond until both calls come back from Cassandra.
+ // First call to cassandra.
+ futureToPromise(
+         session.executeAsync(insertInto("Todo")
+                 .value("id", todo.getId())
+                 .value("updatedTime", todo.getUpdatedTime())
+                 .value("createdTime", todo.getCreatedTime())
+                 .value("name", todo.getName())
+                 .value("description", todo.getDescription()))
+                 ).catchError(error -> recordCassandraError("add.todo", error))
+                 .thenSafe(resultSet -> handleResultFromAdd(resultSet, "add.todo")),
+ // Second call to cassandra.
+ futureToPromise(
+         session.executeAsync(insertInto("TodoLookup")
+                 .value("id", todo.getId())
+                 .value("updatedTime", todo.getUpdatedTime()))
+                 ).catchError(error -> recordCassandraError("add.lookup", error))
+                 .thenSafe(resultSet -> handleResultFromAdd(resultSet, "add.lookup")
+).catchError(returnPromise::reject)
+                .then(v -> returnPromise.resolve(true)).invoke()                
+```
+
 #### Promises.all example
 ```java
         /** Employee service. */
