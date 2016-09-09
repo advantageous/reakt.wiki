@@ -4,6 +4,7 @@ public interface TodoRepo {
     Promise<Boolean> addTodo(Todo todo);
     ...
 }
+```
 
 #### Using TodoRepo
 ```java
