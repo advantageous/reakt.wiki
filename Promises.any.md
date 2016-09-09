@@ -8,6 +8,42 @@ It is similar but different than Promises.race from JavaScript.  Many JavaScript
 
 We also have `all` support. 
 
+Both the reactor and the static class has Promises.all and Promises.any.
+
+#### Promises.any
+
+```java
+        //Send to the queue and two tables in Cassandra at the same time, 
+        // wait until one of the succeed and then resolve the original call. 
+        reactor.any(Duration.ofSeconds(30),
+                messageQueue.sendToQueue(todo)
+                        .catchError(error -> logger.error("Send to queue failed", error))
+                        .thenSafe(enqueued -> logger.info("Sent to queue")),
+                reactor.all(Duration.ofSeconds(15),
+
+                        //Call to save Todo item in two table, don't respond until both calls come back from Cassandra.
+                        // First call to cassandra.
+                        futureToPromise(
+                                session.executeAsync(insertInto("Todo")
+                                        .value("id", todo.getId())
+                                        .value("updatedTime", todo.getUpdatedTime())
+                                        .value("createdTime", todo.getCreatedTime())
+                                        .value("name", todo.getName())
+                                        .value("description", todo.getDescription()))
+                        ).catchError(error -> recordCassandraError("add.todo", error))
+                                .thenSafe(resultSet -> handleResultFromAdd(resultSet, "add.todo")),
+                        // Second call to cassandra.
+                        futureToPromise(
+                                session.executeAsync(insertInto("TodoLookup")
+                                        .value("id", todo.getId())
+                                        .value("updatedTime", todo.getUpdatedTime()))
+                        ).catchError(error -> recordCassandraError("add.lookup", error))
+                                .thenSafe(resultSet -> handleResultFromAdd(resultSet, "add.lookup"))
+                )
+        ).catchError(returnPromise::reject)
+                .then(v -> returnPromise.resolve(true)).invoke();
+```
+
 #### Example using Promises.any.
 ```java
 
