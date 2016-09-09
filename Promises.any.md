@@ -19,20 +19,16 @@ reactor.any(Duration.ofSeconds(30),
         messageQueue.sendToQueue(todo)
                 .catchError(error -> logger.error("Send to queue failed", error))
                 .thenSafe(enqueued -> logger.info("Sent to queue")),
+        //Call to save Todo in two table, don't respond until both calls come back.
         reactor.all(Duration.ofSeconds(15),
-
-                //Call to save Todo in two table, don't respond until both calls come back.
-                // First call to cassandra.
-                futureToPromise(
+                futureToPromise( // First call to cassandra.
                         session.executeAsync(insertInto("Todo")...)
                 ).catchError(error -> recordCassandraError("add.todo", error))
                         .thenSafe(resultSet -> handleResultFromAdd(...)),
-                // Second call to cassandra.
-                futureToPromise(
+                futureToPromise( // Second call to cassandra.
                         session.executeAsync(insertInto("TodoLookup")...)
                 ).catchError(error -> recordCassandraError("add.lookup", error))
-                        .thenSafe(resultSet -> handleResultFromAdd(...))
-        )
+                        .thenSafe(resultSet -> handleResultFromAdd(...)))//end all
 ).catchError(returnPromise::reject)
         .then(v -> returnPromise.resolve(true)).invoke();
 ```
