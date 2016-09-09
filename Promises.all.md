@@ -11,6 +11,9 @@ Promises.all(promise1, promise2, promise3).catchError(returnPromise::reject)
 
 If every promise you pass to an all promise is invokeable then the all promise is invokeable as well, and calling invoke on it will invoke all of the children promises.
 
+The Promise.all(list or array) method returns a promise that resolves when all of the promises have resolved, or rejects with the reason of the first passed promise that rejects.
+
+
 #### All example using Guava Reakt with for Cassandra
 ```java
 Promises.all(
