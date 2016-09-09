@@ -26,12 +26,12 @@ reactor.any(Duration.ofSeconds(30),
                 futureToPromise(
                         session.executeAsync(insertInto("Todo")...)
                 ).catchError(error -> recordCassandraError("add.todo", error))
-                        .thenSafe(resultSet -> handleResultFromAdd(resultSet, "add.todo")),
+                        .thenSafe(resultSet -> handleResultFromAdd(...)),
                 // Second call to cassandra.
                 futureToPromise(
                         session.executeAsync(insertInto("TodoLookup")...)
                 ).catchError(error -> recordCassandraError("add.lookup", error))
-                        .thenSafe(resultSet -> handleResultFromAdd(resultSet, "add.lookup"))
+                        .thenSafe(resultSet -> handleResultFromAdd(...))
         )
 ).catchError(returnPromise::reject)
         .then(v -> returnPromise.resolve(true)).invoke();
