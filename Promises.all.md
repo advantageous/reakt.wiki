@@ -4,7 +4,8 @@ We have `all` functionality with promises. You can create a promise that waits o
 #### All example using Guava Reakt lib for Cassandra
 ```java
 Promises.all(
- //Call to save Todo item in two table, don't respond until both calls come back from Cassandra.
+ //Call to save Todo item in two table, don't respond until 
+ // both calls come back from Cassandra.
  // First call to cassandra.
  futureToPromise(
          session.executeAsync(insertInto("Todo")
