@@ -1,6 +1,11 @@
 We have `any` support to `Promises`. You can create a `Promise` from other promises. 
 If any of the child promises async return, then the parent promise async returns.
 
+Promise.any(promises...) method returns a promise that resolves as soon as one of promises resolves. It will ignore errors from any of the other promises as long as they don’t all error.
+It is similar but different than Promises.race from JavaScript.  Many JavaScript libs have an any equiv. to Promises.any. Promise.race does not seem as useful as Promise.any, but we might add Promise.race as well.
+
+
+
 We also have `all` support. 
 
 #### Example using Promises.any.
