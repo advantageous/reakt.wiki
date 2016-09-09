@@ -13,8 +13,8 @@ Both the reactor and the static class has Promises.all and Promises.any.
 #### any and all example using reactor
 
 ```java
-//Send to the queue and two tables in Cassandra at the same time, 
-// wait until one of the succeed and then resolve the original call. 
+// Send to the queue and two tables in Cassandra at the same time, 
+// wait until one of them succeed and then resolve the original call. 
 reactor.any(Duration.ofSeconds(30),
         messageQueue.sendToQueue(todo)
                 .catchError(error -> logger.error("Send to queue failed", error))
