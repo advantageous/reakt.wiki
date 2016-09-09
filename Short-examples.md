@@ -1,7 +1,7 @@
 #### TodoRepo interface
 ```java
 public interface TodoRepo {
-    Promise<Boolean> addTodo(Todo todo);
+    Promise<List<Todo>> loadTodos();
     ...
 }
 ```
