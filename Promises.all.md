@@ -1,6 +1,13 @@
 
 We have `all` functionality with promises. You can create a promise that waits on all `promise`s passed to it to be async returned.
 
+
+#### All example using Guava Reakt with for Cassandra
+```java
+Promises.all(promise1, promise2, promise3).catchError(returnPromise::reject)
+                .then(v -> returnPromise.resolve(true)).invoke()                
+```
+
 #### All example using Guava Reakt with for Cassandra
 ```java
 Promises.all(
