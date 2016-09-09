@@ -1,9 +1,12 @@
+#### TodoRepo interface
 ```java
 public interface TodoRepo {
     Promise<Boolean> addTodo(Todo todo);
     ...
 }
-...
+
+#### Using TodoRepo
+```java
 todoRep.loadTodos()
         .then(todos -> {
             logger.info("list todos");
