@@ -99,7 +99,7 @@ reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
 ```
 
 #### After the session is recreated with connect
-#### Use Breaker.operational to create another sessionBreaker
+#### Use `Breaker.operational` to create sessionBreaker
 ```java
 sessionBreaker = Breaker.operational(session, 10, 
          theSession ->
