@@ -28,3 +28,16 @@ reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
 });
 ```
 
+#### Promise invokeWithReactor 
+```java
+//Connect to repo.
+connect().catchError(error -> {
+            notConnectedCount++;
+            logger.error("Not connected to repo " + notConnectedCount, error);
+                ...
+       }).thenSafe(connected -> {
+                ...
+                notConnectedCount = 0;
+       }).invokeWithReactor(reactor);
+```
+
