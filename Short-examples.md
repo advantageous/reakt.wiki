@@ -63,21 +63,14 @@ reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
             //Clean up the old session.
             sessionBreaker.cleanup(session -> {
                 try {
-                    if (!session.isClosed()) {
-                        session.close();
-                    }
-                } catch (Exception ex) {
-                    logger.warn("unable to clean up old session", ex);
-                }
+                    if (!session.isClosed()) { session.close(); }
+                } catch (Exception ex) { logger.warn("unable to clean up old session", ex); }
             });
             //Connect to repo.
             connect().catchError(error -> {
                 notConnectedCount++;
                 logger.error("Not connected to repo " + notConnectedCount, error);
-                serviceMgmt.recordLevel("repo.not.connected", notConnectedCount);
-                serviceMgmt.increment("repo.connect.error");
-                serviceMgmt.increment("repo.connect.error." + error.getClass()
-                                                  .getSimpleName().toLowerCase());
+                ...
                 if (notConnectedCount > 10) {
                     logger.error("Attempts to reconnect to Repo failed. Mark it.");
                     serviceMgmt.increment("repo.connect.error.fatal");
