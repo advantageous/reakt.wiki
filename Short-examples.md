@@ -43,7 +43,8 @@ connect().catchError(error -> {
 
 #### Create a breaker for a session that is not connected yet
 ```java
-private Breaker<Session> sessionBreaker = Breaker.opened();
+private Breaker<Session> sessionBreaker = 
+                               Breaker.opened();
     
 ```
 
@@ -100,10 +101,13 @@ reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
 #### After the session is recreated with connect
 #### Use Breaker.operational to create another sessionBreaker
 ```java
-sessionBreaker = Breaker.operational(session, 10, theSession ->
-        !theSession.isClosed() && cassandraErrors.incrementAndGet() > 25
+sessionBreaker = Breaker.operational(session, 10, 
+         theSession ->
+              !theSession.isClosed() 
+              && cassandraErrors.incrementAndGet() > 25
 );
 ```
+
 
 
 
