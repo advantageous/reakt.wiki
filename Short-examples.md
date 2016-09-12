@@ -41,3 +41,56 @@ connect().catchError(error -> {
        }).invokeWithReactor(reactor);
 ```
 
+#### Create a breaker for a session that is not connected yet
+```java
+private Breaker<Session> sessionBreaker = Breaker.opened();
+    
+```
+
+#### Periodically check the breaker to see if it is open 
+```java
+reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
+    logger.info("Registering health check and recovery for repo");
+    reactor.addRepeatingTask(Duration.ofSeconds(30), this::circuitBreakerTest);
+});
+```
+
+#### Circuit breaker test
+```java
+    private void circuitBreakerTest() {
+        sessionBreaker.ifBroken(() -> {
+            serviceMgmt.increment("repo.breaker.broken");
+            //Clean up the old session.
+            sessionBreaker.cleanup(session -> {
+                try {
+                    if (!session.isClosed()) {
+                        session.close();
+                    }
+                } catch (Exception ex) {
+                    logger.warn("unable to clean up old session", ex);
+                }
+            });
+            //Connect to repo.
+            connect().catchError(error -> {
+                notConnectedCount++;
+                logger.error("Not connected to repo " + notConnectedCount, error);
+                serviceMgmt.recordLevel("repo.not.connected", notConnectedCount);
+                serviceMgmt.increment("repo.connect.error");
+                serviceMgmt.increment("repo.connect.error." + error.getClass()
+                                                  .getSimpleName().toLowerCase());
+                if (notConnectedCount > 10) {
+                    logger.error("Attempts to reconnect to Repo failed. Mark it.");
+                    serviceMgmt.increment("repo.connect.error.fatal");
+                    serviceMgmt.setFailingWithError(error);
+                }
+            }).thenSafe(connected -> {
+                if (serviceMgmt.isFailing()) {
+                    serviceMgmt.increment("repo.connect.recover");
+                    serviceMgmt.recover();
+                }
+                notConnectedCount = 0;
+            }).invokeWithReactor(reactor);
+        });
+    }
+```
+
