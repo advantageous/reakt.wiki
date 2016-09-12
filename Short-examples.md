@@ -104,7 +104,7 @@ reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
 sessionBreaker = Breaker.operational(session, 10, 
          theSession ->
               !theSession.isClosed() 
-              && criticalRepoErrors.incrementAndGet() > 25
+              && criticalRepoErrors.get() > 25
 );
 ```
 
