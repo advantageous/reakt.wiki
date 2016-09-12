@@ -108,7 +108,25 @@ sessionBreaker = Breaker.operational(session, 10,
 );
 ```
 
+#### Using Breaker
+```java
+@Override
+public Promise<Boolean> addTodo(final Todo todo) {
+    logger.info("Add Todo called");
+    return invokablePromise(promise -> sessionBreaker
+            .ifBroken(() -> {
+                final String message = "Not connected to repo while adding todo";
+                promise.reject(message);
+                logger.error(message);
+                serviceMgmt.increment("repo.breaker.broken");
+            })
+            .ifOperational(session ->
+                    doAddTodo(todo, promise, session)
+            )
+    );
+}
 
+```
 
 
 
