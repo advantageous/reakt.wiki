@@ -97,6 +97,14 @@ reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
 });
 ```
 
+#### After the session is recreated with connect
+#### Use Breaker.operational to create another sessionBreaker
+```java
+sessionBreaker = Breaker.operational(session, 10, theSession ->
+        !theSession.isClosed() && cassandraErrors.incrementAndGet() > 25
+);
+```
+
 
 
 
