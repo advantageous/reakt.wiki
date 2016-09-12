@@ -22,10 +22,9 @@ todoRep.loadTodos()
 
 #### Scheduling a task with the reactor
 ```java
-        reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
-            logger.info("Registering health check and recovery for repo");
-            reactor.addRepeatingTask(Duration.ofSeconds(30), this::circuitBreakerTest);
-        });
-
+reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
+    logger.info("Registering health check and recovery for repo");
+    reactor.addRepeatingTask(Duration.ofSeconds(30), this::circuitBreakerTest);
+});
 ```
 
