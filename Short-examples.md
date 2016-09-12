@@ -57,33 +57,33 @@ reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
 
 #### Circuit breaker test
 ```java
-    private void circuitBreakerTest() {
-        sessionBreaker.ifBroken(() -> {
-            serviceMgmt.increment("repo.breaker.broken");
-            //Clean up the old session.
-            sessionBreaker.cleanup(session -> {
-                try {
-                    if (!session.isClosed()) { session.close(); }
-                } catch (Exception ex) { logger.warn("unable to clean up old session", ex); }
-            });
-            //Connect to repo.
-            connect().catchError(error -> {
-                notConnectedCount++;
-                logger.error("Not connected to repo " + notConnectedCount, error);
-                ...
-                if (notConnectedCount > 10) {
-                    logger.error("Attempts to reconnect to Repo failed. Mark it.");
-                    serviceMgmt.increment("repo.connect.error.fatal");
-                    serviceMgmt.setFailingWithError(error);
-                }
-            }).thenSafe(connected -> {
-                if (serviceMgmt.isFailing()) {
-                    serviceMgmt.increment("repo.connect.recover");
-                    serviceMgmt.recover();
-                }
-                notConnectedCount = 0;
-            }).invokeWithReactor(reactor);
+private void circuitBreakerTest() {
+    sessionBreaker.ifBroken(() -> {
+        serviceMgmt.increment("repo.breaker.broken");
+        //Clean up the old session.
+        sessionBreaker.cleanup(session -> {
+            try {
+                if (!session.isClosed()) { session.close(); }
+            } catch (Exception ex) { logger.warn("unable to clean up old session", ex); }
         });
-    }
+        //Connect to repo.
+        connect().catchError(error -> {
+            notConnectedCount++;
+            logger.error("Not connected to repo " + notConnectedCount, error);
+            ...
+            if (notConnectedCount > 10) {
+                logger.error("Attempts to reconnect to Repo failed. Mark it.");
+                serviceMgmt.increment("repo.connect.error.fatal");
+                serviceMgmt.setFailingWithError(error);
+            }
+        }).thenSafe(connected -> {
+            if (serviceMgmt.isFailing()) {
+                serviceMgmt.increment("repo.connect.recover");
+                serviceMgmt.recover();
+            }
+            notConnectedCount = 0;
+        }).invokeWithReactor(reactor);
+    });
+}
 ```
 
