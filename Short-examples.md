@@ -87,3 +87,16 @@ private void circuitBreakerTest() {
 }
 ```
 
+The `circuitBreakerTest` runs every 30 seconds. 
+
+#### Periodically check the breaker  
+```java
+reactor.runTaskAfter(Duration.ofSeconds(60), () -> {
+    reactor.addRepeatingTask(Duration.ofSeconds(30), 
+           this::circuitBreakerTest);
+});
+```
+
+
+
+
