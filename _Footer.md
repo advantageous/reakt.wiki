@@ -65,9 +65,12 @@ The Java microservice lib. QBit is a reactive programming lib for building micro
 [Microservices Training](http://www.mammatustech.com/java-reactive-microservice-training)
 
 
-[Reactive Microservices Tutorial, using the Reactor]
-(https://github.com/MammatusTech/qbit-microservices-examples/wiki/Reactor-tutorial--%7C-reactively-handling-async-calls-with-QBit-Reactive-Microservices)
+[Reactive Microservices Tutorial, using the Reactor](https://github.com/MammatusTech/qbit-microservices-examples/wiki/Reactor-tutorial--%7C-reactively-handling-async-calls-with-QBit-Reactive-Microservices)
 
 [QBit is mentioned in the Restlet blog](http://restlet.com/blog/2015/09/04/this-week-in-api-land-20/)
 
 [All code is written using JetBrains Idea - the best IDE ever!](https://www.jetbrains.com/idea/)
+
+<a href="http://cloudurable.com/kafka-training/index.html">Kafka training</a>, <a href="http://cloudurable.com/kafka-aws-consulting/index.html">Kafka consulting</a>, 
+<a href="http://cloudurable.com/cassandra-course/index.html">Cassandra training</a>, <a href="http://cloudurable.com/kafka-aws-consulting/index.html">Cassandra consulting</a>, 
+<a href="http://cloudurable.com/spark-aws-emr-training/index.html">Spark training</a>, <a href="http://cloudurable.com/spark-aws-emr-consulting/index.html">Spark consulting</a>
