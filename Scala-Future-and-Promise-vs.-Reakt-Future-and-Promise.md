@@ -26,6 +26,8 @@ Our intention is to create one for Scala as well so you can easily use the React
 
 Also, Reakt has a nice abstraction for [streams](https://github.com/advantageous/reakt/wiki/Stream) and async [Circuit breakers](https://github.com/advantageous/reakt/wiki/Breaker). 
 
+Also if you wanted to write a lib that worked well with Java and Scala's Future and Promises to interact with a 3rd party lib like Kinesis, DynamoDB, etc., given Scala's implicit conversions and Reakt's similar constructs for Promises, you would think Reakt would be a nice lib to target. 
+
 
 
 
