@@ -19,6 +19,13 @@ Turns out these constructs mirror, somewhat, what you see in the Akka/Scala worl
 
 Where a Scala Future has a *map* function, a Reakt Promise has a *thenMap* method.
 Reakt tends to use JavaScript constructs like *any*, and *all* instead of *for* comprehension. 
+A Scala *future* `filter` would map to a Reakt Promise.thenExpected/filter (perhaps Promise should have a `filter` but it does not). 
+A Scala *future* `recoverWith` / `recover` would map to a Promise.thenExpected/expected.orElse (perhaps Promise should have a `recoverWith` but it does not).
+
+In the Reakt world, a promise is more like a Scala future most times.
+Where clients tend to work with Futures in Scala, they work with Promises in Reakt (which again mirrors the JavaScript constructs). 
+
+It should be easy to convert from a Reakt Promise to a Scala Promise of Future, and it should be easy to do this implicitly. The first thought it to add method `asReaktCallback` and `asReaktPromise` to Scala Promises. Then add `asScalaFuture` and `asScalaPromise` to Reakt Promises, a bit like the Java collection lib integration with Scala. 
 
 ## Reakt integration libs
 Reakt has integration libs for Cassandra, Guava, Vert.x, and more. 
