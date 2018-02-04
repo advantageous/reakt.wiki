@@ -27,6 +27,8 @@ Where clients tend to work with Futures in Scala, they work with Promises in Rea
 
 It should be easy to convert from a Reakt Promise to a Scala Promise of Future, and it should be easy to do this implicitly. The first thought it to add method `asReaktCallback` and `asReaktPromise` to Scala Promises. Then add `asScalaFuture` and `asScalaPromise` to Reakt Promises, a bit like the Java collection lib integration with Scala. 
 
+Where Scala has Await, Reakt has `blockingGet` and `blockingGet with a Duration` on the Reakt Promise.
+ 
 ## Reakt integration libs
 Reakt has integration libs for Cassandra, Guava, Vert.x, and more. 
 Our intention is to create one for Scala as well so you can easily use the Reactor from Akka, which has merit on its own, and as we build out Reakt integration with async libs, we can use those from Akka/Scala. 
