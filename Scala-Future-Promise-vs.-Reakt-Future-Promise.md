@@ -12,9 +12,9 @@ Turns out these constructs mirror, somewhat, what you see in the Akka/Scala worl
 
 ## A rough mapping
 
-* Scala Future -> Reakt Callback
+* Scala Future -> Reakt Callback / Promise
 * Scala Try -> Reakt Result 
-* Scala Promise -> Reakt Promise 
+* Scala Promise -> Reakt Promise / Callback
 
 Where a Scala Future has a *map* function, a Reakt Promise has a *thenMap* method.
 Reakt tends to use JavaScript constructs like *any*, and *all* instead of *for* comprehension. 
