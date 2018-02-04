@@ -1,0 +1,28 @@
+QBit overlaps with Akka. 
+Reakt promise lib overlaps with Akka Futures/Promises.
+There is nothing quite like the Reakt Reactor in Akka or Scala promise/future lib.
+
+
+# First there are many similarities
+
+QBit and Reakt were heavily inspired by Vert.x and the JavaScript libs for promises. 
+Since Java is not JavaScript when trying to model how JavaScript handles async calls, some constructs were needed. 
+  
+Turns out these constructs mirror, somewhat, what you see in the Akka/Scala world. The futures lib was moved from Akka into Scala proper and has evolved over time as well. 
+
+## A rough mapping
+
+* Scala Future -> Reakt Callback
+* Scala Try -> Reakt Result 
+* Scala Promise -> Reakt Promise 
+
+Where a Scala Future has a *map* function, a Reakt Promise has a *thenMap* method.
+Reakt tends to use JavaScript constructs like *any*, and *all* instead of *for* comprehension. 
+
+## Reakt integration libs
+Reakt has integration libs for Cassandra, Guava, Vert.x, and more. 
+Our intention is to create one for Scala as well so you can easily use the Reactor from Akka, which has merit on its own, and as we build out Reakt integration with async libs, we can use those from Akka/Scala. 
+
+
+
+
