@@ -29,7 +29,9 @@ It should be easy to convert from a Reakt Promise to a Scala Promise of Future, 
 
 Then for complete seamless write once use in both places, you may want an implicit converter to convert from Reakt Promise to a Scala future.  
 
-Where Scala has Await, Reakt has `blockingGet` and `blockingGet with a Duration` on the Reakt Promise.
+Where Scala has `Await`, Reakt has `blockingGet` and `blockingGet with a Duration` on the Reakt Promise.
+
+Where Scala has `ExecutionContext`, Reakt has a [`Reactor`](https://github.com/advantageous/reakt/wiki/Reactor), which is quite a bit more than an `ExecutionContext`. Make a `Reactor` appear as an ExecutionContext would be nice either through implicits or explicits (`asExecutionContext`). The `Reactor` is a key element of Reakt. The Reactor is a class that enables: callbacks that execute in caller's thread (thread safe, async callbacks), tasks that run in the caller's thread, repeating tasks that run in a caller's thread and one shot after time period tasks that run in the caller's thread. The reakt Reactor is a lot like the QBit Reactor or the Vert.x context. It allows you to enable tasks that run in that actors or verticles thread and simplifying integration with 3rd party IO libs and reducing the number of threads you spawn. The reakt Reactor creates replay promises. Replay promises execute in the same thread as the caller. They are "replayed" in the callers thread.
  
 ## Reakt integration libs
 Reakt has integration libs for Cassandra, Guava, Vert.x, and more. 
