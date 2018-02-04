@@ -23,7 +23,7 @@ Expected & Circuit Breaker
 
 ---
 Scala Akka and Reakt
-* [How do they map](https://github.com/advantageous/reakt/wiki/Scala-Future-Promise-vs.-Reakt-Future-Promise)
+* [How do they map](https://github.com/advantageous/reakt/wiki/Scala-Future-and-Promise-vs.-Reakt-Future-and-Promise)
 ---
 * [QBit Reactive Microservices](http://advantageous.github.io/qbit/)
 * [Reakt Promises and QBit](https://github.com/MammatusTech/qbit-microservices-examples/wiki/QBit's-Reakt-Promise,-Callback-Support)
