@@ -12,8 +12,8 @@ Turns out these constructs mirror, somewhat, what you see in the Akka/Scala worl
 
 ## A rough mapping
 
-* Scala Future -> Reakt Callback / Promise
-* Scala Try -> Reakt Result 
+* Scala Future -> Reakt [Callback](https://github.com/advantageous/reakt/wiki/Callback) / [Promise](https://github.com/advantageous/reakt/wiki/Promise)
+* Scala Try -> Reakt [Result](https://github.com/advantageous/reakt/wiki/Result) 
 * Scala Promise -> Reakt Promise / Callback
 * Scala Option -> Reakt [Expected](https://github.com/advantageous/reakt/wiki/Expected)
 
@@ -23,6 +23,8 @@ Reakt tends to use JavaScript constructs like *any*, and *all* instead of *for* 
 ## Reakt integration libs
 Reakt has integration libs for Cassandra, Guava, Vert.x, and more. 
 Our intention is to create one for Scala as well so you can easily use the Reactor from Akka, which has merit on its own, and as we build out Reakt integration with async libs, we can use those from Akka/Scala. 
+
+Also, Reakt has a nice abstraction for [streams](https://github.com/advantageous/reakt/wiki/Stream) and async [Circuit breakers](https://github.com/advantageous/reakt/wiki/Breaker). 
 
 
 
