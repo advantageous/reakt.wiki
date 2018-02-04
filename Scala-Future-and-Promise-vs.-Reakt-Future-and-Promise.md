@@ -25,7 +25,9 @@ A Scala *future* `recoverWith` / `recover` would map to a Promise.thenExpected/e
 In the Reakt world, a promise is more like a Scala future most times.
 Where clients tend to work with Futures in Scala, they work with Promises in Reakt (which again mirrors the JavaScript constructs). 
 
-It should be easy to convert from a Reakt Promise to a Scala Promise of Future, and it should be easy to do this implicitly. The first thought it to add method `asReaktCallback` and `asReaktPromise` to Scala Promises. Then add `asScalaFuture` and `asScalaPromise` to Reakt Promises, a bit like the Java collection lib integration with Scala. 
+It should be easy to convert from a Reakt Promise to a Scala Promise of Future, and it should be easy to do this implicitly. The first thought it to add method `asReaktCallback` and `asReaktPromise` to Scala Promises. Then add `asScalaFuture` and `asScalaPromise` to Reakt Promises, a bit like the Java collection lib integration with Scala.
+
+Then for complete seamless write once use in both places, you may want an implicit converter to convert from Reakt Promise to a Scala future.  
 
 Where Scala has Await, Reakt has `blockingGet` and `blockingGet with a Duration` on the Reakt Promise.
  
